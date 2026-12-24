@@ -222,8 +222,7 @@ def main():
         "domain": "retail", "tags": ["retail", "sales", "supply-chain", "customer", "marketing", "finance", "synthetic"],
         "terms": ["glossary.customer", "glossary.revenue"] + ["glossary." + t for t in TERMS if t != "customer"], "status": "Active", "usage_path": "./usage.yaml",
         "ignore_patterns": ["*-deploy.yaml"], "model_defaults": {"dialect": "postgres", "start": "2025-01-01", "cron": "@daily"},
-        "gateways": {"default": {"connection": {"type": "depot", "address": "dataos://analyticspg"},
-                                 "state_connection": {"type": "depot", "address": "dataos://analyticspg"}, "state_schema": "retail_state"},
+        "gateways": {"default": {"connection": {"type": "depot", "address": "dataos://analyticspg"}},
                      "local": {"connection": {"type": "postgres", "host": "127.0.0.1", "port": "{{ env_var(\"RETAIL_PG_PORT\", \"55433\") }}", "user": "postgres",
                                               "password": "{{ env_var(\"RETAIL_PG_PASSWORD\", \"postgres\") }}", "database": "retail_dev"}}},
         "users": [{"username": OWNER, "email": OWNER, "type": "OWNER"}],
@@ -231,7 +230,7 @@ def main():
         "physical_schema_mapping": {"^retail_.*$": "retail_physical"},
         "before_all": seed_sql(),
         "deployment": {"engine": "postgres", "repo": {"url": "https://github.com/Akshayram11/retail-360-dp", "base_dir": "retail-360-dp/retail-360"},
-                       "compute": "ai-compute", "run_as_user": OWNER},
+                       "compute": "ai-compute", "run_as_user": OWNER, "state_store_connection": "dapp-retail360-state"},
     })
     write("usage.yaml", {
         "good_for": ["Sales, margin and basket questions by channel, region, store, product, category and brand", "Stock, purchasing, shipping and returns performance",

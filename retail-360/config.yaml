@@ -39,10 +39,6 @@ gateways:
     connection:
       type: depot
       address: dataos://analyticspg
-    state_connection:
-      type: depot
-      address: dataos://analyticspg
-    state_schema: retail_state
   local:
     connection:
       type: postgres
@@ -244,3 +240,4 @@ deployment:
     base_dir: retail-360-dp/retail-360
   compute: ai-compute
   run_as_user: akshaychametmdcio
+  state_store_connection: dapp-retail360-state
