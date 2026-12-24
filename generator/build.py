@@ -230,7 +230,7 @@ def main():
         "physical_schema_mapping": {"^retail_.*$": "retail_physical"},
         "before_all": seed_sql(),
         "deployment": {"engine": "postgres", "repo": {"url": "https://github.com/Akshayram11/retail-360-dp", "base_dir": "retail-360-dp/retail-360"},
-                       "compute": "ai-compute", "run_as_user": OWNER, "state_store_connection": "dapp-retail360-state"},
+                       "compute": "ai-compute", "run_as_user": OWNER, "state_store_connection": "ai:dapp-retail360-state"},
     })
     write("usage.yaml", {
         "good_for": ["Sales, margin and basket questions by channel, region, store, product, category and brand", "Stock, purchasing, shipping and returns performance",
