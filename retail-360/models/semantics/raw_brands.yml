@@ -1,0 +1,134 @@
+kind: semantic
+name: raw_brands
+depends_on: retail_bronze.brands
+owner: akshaychametmdcio
+description: Raw brand records as loaded from the source system. Brands sold by the retailer. One row per brand.
+tags:
+- bronze
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Raw brand records as loaded from the source system. Brands sold by the retailer. This is raw source data in the merchandising
+    domain; grain: brand_id. Refer to members as raw_brands.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - brands
+  - brand
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many brands rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_brands.record_count)
+
+      FROM raw_brands;
+
+      '
+dimensions:
+- name: brand_id
+  description: Unique identifier of the brand
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: brand_name
+  description: Display name of the brand
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand name
+- name: brand_tier
+  description: 'Positioning of the brand. One of: value, mid, premium, luxury'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand tier
+- name: origin_country
+  description: 'Country the brand comes from. One of: US, IN, DE, CN, JP, GB'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - origin country
+- name: is_private_label
+  description: True for the retailer's own brand
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is private label
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_brands.brand_id}'
+  description: Number of brand rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of brand rows. Computed from brands (brand grain).
+    synonyms:
+    - how many brands
+    - count of brands
+- name: private_label_count
+  type: number
+  expression: SUM(CASE WHEN {raw_brands.is_private_label} THEN 1 ELSE 0 END)
+  description: Number of brand rows where is private label is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of brand rows where is private label is true. Computed from brands (brand grain).
+    synonyms:
+    - how many private label
+- name: private_label_share
+  type: number
+  expression: AVG(CASE WHEN {raw_brands.is_private_label} THEN 1.0 ELSE 0.0 END)
+  description: Share of brand rows where is private label is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of brand rows where is private label is true, from 0 to 1. Computed from brands (brand grain).
+    synonyms:
+    - private label rate
+    - percentage private label
+segments:
+- name: private_label_only
+  expression: '{raw_brands.is_private_label} = TRUE'
+  description: Only rows where is private label is true
+  ai_context:
+    synonyms:
+    - only private label
+- name: brand_tier_is_value
+  expression: '{raw_brands.brand_tier} = ''value'''
+  description: Only rows where brand tier is value
+  ai_context:
+    synonyms:
+    - value brands
+- name: origin_country_is_US
+  expression: '{raw_brands.origin_country} = ''US'''
+  description: Only rows where origin country is US
+  ai_context:
+    synonyms:
+    - US brands

@@ -1,0 +1,25 @@
+kind: dq
+name: stg_categories_dq
+depends_on: retail_silver.categories
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_categories_has_rows
+    dimension: completeness
+    description: retail_silver.categories is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: category_id
+  meta:
+    name: stg_categories_category_id_not_null
+    dimension: completeness
+    description: category_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: category_id
+  meta:
+    name: stg_categories_category_id_unique
+    dimension: uniqueness
+    description: category_id is the grain
+profiles:
+- department

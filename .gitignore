@@ -1,0 +1,6 @@
+.cache/
+.logs/
+.vulcan/
+local-secrets/
+__pycache__/
+*-deploy.yaml

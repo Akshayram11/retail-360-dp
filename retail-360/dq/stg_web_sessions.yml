@@ -1,0 +1,27 @@
+kind: dq
+name: stg_web_sessions_dq
+depends_on: retail_silver.web_sessions
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_web_sessions_has_rows
+    dimension: completeness
+    description: retail_silver.web_sessions is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: session_id
+  meta:
+    name: stg_web_sessions_session_id_not_null
+    dimension: completeness
+    description: session_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: session_id
+  meta:
+    name: stg_web_sessions_session_id_unique
+    dimension: uniqueness
+    description: session_id is the grain
+profiles:
+- device_type
+- traffic_source
+- page_views

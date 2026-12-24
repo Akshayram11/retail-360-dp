@@ -1,0 +1,27 @@
+kind: dq
+name: mart_support_categories_dq
+depends_on: retail_mart.support_categories
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_support_categories_has_rows
+    dimension: completeness
+    description: retail_mart.support_categories is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: opened_month
+  meta:
+    name: mart_support_categories_opened_month_not_null
+    dimension: completeness
+    description: opened_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: ticket_category
+  meta:
+    name: mart_support_categories_ticket_category_not_null
+    dimension: completeness
+    description: ticket_category is always set
+profiles:
+- ticket_category
+- tickets
+- escalations

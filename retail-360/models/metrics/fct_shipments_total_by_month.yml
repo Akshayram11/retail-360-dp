@@ -1,0 +1,26 @@
+kind: metric
+name: fct_shipments_total_by_month
+measure: fct_shipments.total_transit_days
+ts: fct_shipments.shipped_month
+granularity: month
+description: Total transit days, month by month, for fct shipments.
+owner: akshaychametmdcio
+dimensions:
+- name: carrier
+  ref: fct_shipments.carrier
+- name: shipping_cost_band
+  ref: fct_shipments.shipping_cost_band
+- name: sales_channel
+  ref: fct_shipments.sales_channel
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of total transit days from fct_shipments.
+  synonyms:
+  - monthly total transit days
+  - total transit days trend
+  caveats:
+  - All data is synthetic.

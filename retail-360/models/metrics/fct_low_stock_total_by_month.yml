@@ -1,0 +1,24 @@
+kind: metric
+name: fct_low_stock_total_by_month
+measure: fct_low_stock.total_on_hand_quantity
+ts: fct_low_stock.snapshot_month
+granularity: month
+description: Total on hand quantity, month by month, for fct low stock.
+owner: akshaychametmdcio
+dimensions:
+- name: stock_value_band
+  ref: fct_low_stock.stock_value_band
+- name: warehouse_region
+  ref: fct_low_stock.warehouse_region
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of total on hand quantity from fct_low_stock.
+  synonyms:
+  - monthly total on hand quantity
+  - total on hand quantity trend
+  caveats:
+  - All data is synthetic.

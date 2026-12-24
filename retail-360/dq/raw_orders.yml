@@ -1,0 +1,27 @@
+kind: dq
+name: raw_orders_dq
+depends_on: retail_bronze.orders
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_orders_has_rows
+    dimension: completeness
+    description: retail_bronze.orders is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: order_id
+  meta:
+    name: raw_orders_order_id_not_null
+    dimension: completeness
+    description: order_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: order_id
+  meta:
+    name: raw_orders_order_id_unique
+    dimension: uniqueness
+    description: order_id is the grain
+profiles:
+- sales_channel
+- order_status
+- gross_amount

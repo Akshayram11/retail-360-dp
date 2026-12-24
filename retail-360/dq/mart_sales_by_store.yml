@@ -1,0 +1,27 @@
+kind: dq
+name: mart_sales_by_store_dq
+depends_on: retail_mart.sales_by_store
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_sales_by_store_has_rows
+    dimension: completeness
+    description: retail_mart.sales_by_store is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: store_id
+  meta:
+    name: mart_sales_by_store_store_id_not_null
+    dimension: completeness
+    description: store_id is always set
+- expectation: expect_column_values_to_not_be_null
+  column: order_month
+  meta:
+    name: mart_sales_by_store_order_month_not_null
+    dimension: completeness
+    description: order_month is always set
+profiles:
+- orders
+- net_revenue
+- discounts

@@ -1,0 +1,22 @@
+kind: metric
+name: mart_department_sales_total_by_month
+measure: mart_department_sales.total_lines
+ts: mart_department_sales.order_month
+granularity: month
+description: Total lines, month by month, for department sales.
+owner: akshaychametmdcio
+dimensions:
+- name: department
+  ref: mart_department_sales.department
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of total lines from mart_department_sales.
+  synonyms:
+  - monthly total lines
+  - total lines trend
+  caveats:
+  - All data is synthetic.

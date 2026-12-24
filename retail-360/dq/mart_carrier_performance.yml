@@ -1,0 +1,27 @@
+kind: dq
+name: mart_carrier_performance_dq
+depends_on: retail_mart.carrier_performance
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_carrier_performance_has_rows
+    dimension: completeness
+    description: retail_mart.carrier_performance is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: carrier
+  meta:
+    name: mart_carrier_performance_carrier_not_null
+    dimension: completeness
+    description: carrier is always set
+- expectation: expect_column_values_to_not_be_null
+  column: shipped_month
+  meta:
+    name: mart_carrier_performance_shipped_month_not_null
+    dimension: completeness
+    description: shipped_month is always set
+profiles:
+- carrier
+- shipments
+- shipping_cost

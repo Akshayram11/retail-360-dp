@@ -1,0 +1,162 @@
+kind: semantic
+name: mart_support_categories
+depends_on: retail_mart.support_categories
+owner: akshaychametmdcio
+description: Monthly support workload by subject. One row per opened month and ticket category combination.
+tags:
+- mart
+- customer_service
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: 'Monthly support workload by subject. This is pre-summarised figures in the customer service domain; grain: opened_month, ticket_category.
+    Refer to members as mart_support_categories.<member>. Use this for business questions.'
+  synonyms:
+  - support categories
+  - opened month and ticket category combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many support categories rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_support_categories.record_count)
+
+      FROM mart_support_categories;
+
+      '
+  - description: total tickets by ticket category
+    format: sql
+    query: "SELECT\n  mart_support_categories.ticket_category,\n  MEASURE(mart_support_categories.total_tickets)\nFROM mart_support_categories\n\
+      GROUP BY 1;\n"
+  - description: total tickets by ticket category (REST API)
+    format: rest
+    query: '{"measures": ["mart_support_categories.total_tickets"], "dimensions": ["mart_support_categories.ticket_category"]}
+
+      '
+dimensions:
+- name: opened_month
+  description: First day of the month of opened on
+  tags:
+  - customer_service
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened month
+- name: ticket_category
+  description: 'Subject of the ticket. One of: delivery, payment, product, return, account'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - ticket category
+- name: tickets
+  description: Number of tickets
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - tickets
+- name: escalations
+  description: Tickets escalated
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - escalations
+- name: avg_resolution_hours
+  description: Average hours to resolve
+  tags:
+  - customer_service
+  - rate
+  ai_context:
+    synonyms:
+    - avg resolution hours
+- name: avg_satisfaction
+  description: Average customer rating
+  tags:
+  - customer_service
+  - rate
+  ai_context:
+    synonyms:
+    - avg satisfaction
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_support_categories.opened_month}'
+  description: Number of opened month and ticket category combination rows
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of opened month and ticket category combination rows. Computed from support categories (opened month and ticket category
+      combination grain).
+    synonyms:
+    - how many support categories
+    - count of support categories
+- name: total_tickets
+  type: sum
+  expression: '{mart_support_categories.tickets}'
+  description: Total tickets
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total tickets. Computed from support categories (opened month and ticket category combination grain).
+    synonyms:
+    - sum of tickets
+    - tickets
+- name: total_escalations
+  type: sum
+  expression: '{mart_support_categories.escalations}'
+  description: Total escalations
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total escalations. Computed from support categories (opened month and ticket category combination grain).
+    synonyms:
+    - sum of escalations
+    - escalations
+- name: average_avg_resolution_hours
+  type: avg
+  expression: '{mart_support_categories.avg_resolution_hours}'
+  description: Average avg resolution hours
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Average avg resolution hours. Computed from support categories (opened month and ticket category combination grain).
+    synonyms:
+    - mean avg resolution hours
+- name: average_avg_satisfaction
+  type: avg
+  expression: '{mart_support_categories.avg_satisfaction}'
+  description: Average avg satisfaction
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Average avg satisfaction. Computed from support categories (opened month and ticket category combination grain).
+    synonyms:
+    - mean avg satisfaction
+segments:
+- name: ticket_category_is_delivery
+  expression: '{mart_support_categories.ticket_category} = ''delivery'''
+  description: Only rows where ticket category is delivery
+  ai_context:
+    synonyms:
+    - delivery support categories

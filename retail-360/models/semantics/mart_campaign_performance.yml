@@ -1,0 +1,214 @@
+kind: semantic
+name: mart_campaign_performance
+depends_on: retail_mart.campaign_performance
+owner: akshaychametmdcio
+description: Orders and revenue credited to each campaign. One row per campaign combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Orders and revenue credited to each campaign. This is pre-summarised figures in the sales domain; grain: campaign_id. Refer to
+    members as mart_campaign_performance.<member>. Use this for business questions.'
+  synonyms:
+  - campaign performance
+  - campaign combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many campaign performance rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_campaign_performance.record_count)
+
+      FROM mart_campaign_performance;
+
+      '
+dimensions:
+- name: campaign_id
+  description: Campaign credited with the order
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: orders
+  description: Number of orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+- name: net_revenue
+  description: Net revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - net revenue
+- name: discounts
+  description: Discount given, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - discounts
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: buyers
+  description: Distinct customers who ordered
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - buyers
+- name: avg_order_value
+  description: Average net revenue per order, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - avg order value
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_campaign_performance.campaign_id}'
+  description: Number of campaign combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of campaign combination rows. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - how many campaign performance
+    - count of campaign performance
+- name: total_orders
+  type: sum
+  expression: '{mart_campaign_performance.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of orders
+    - orders
+- name: total_net_revenue
+  type: sum
+  expression: '{mart_campaign_performance.net_revenue}'
+  description: Total net revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total net revenue in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of net revenue
+    - net revenue
+- name: average_net_revenue
+  type: avg
+  expression: '{mart_campaign_performance.net_revenue}'
+  description: Average net revenue per campaign combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average net revenue per campaign combination in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - mean net revenue
+    - typical net revenue
+- name: total_discounts
+  type: sum
+  expression: '{mart_campaign_performance.discounts}'
+  description: Total discounts in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total discounts in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of discounts
+    - discounts
+- name: average_discounts
+  type: avg
+  expression: '{mart_campaign_performance.discounts}'
+  description: Average discounts per campaign combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average discounts per campaign combination in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - mean discounts
+    - typical discounts
+- name: total_units
+  type: sum
+  expression: '{mart_campaign_performance.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_buyers
+  type: sum
+  expression: '{mart_campaign_performance.buyers}'
+  description: Total buyers
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total buyers. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of buyers
+    - buyers
+- name: total_avg_order_value
+  type: sum
+  expression: '{mart_campaign_performance.avg_order_value}'
+  description: Total avg order value in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total avg order value in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - sum of avg order value
+    - avg order value
+- name: average_avg_order_value
+  type: avg
+  expression: '{mart_campaign_performance.avg_order_value}'
+  description: Average avg order value per campaign combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average avg order value per campaign combination in US dollars. Computed from campaign performance (campaign combination grain).
+    synonyms:
+    - mean avg order value
+    - typical avg order value

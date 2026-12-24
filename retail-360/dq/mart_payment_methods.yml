@@ -1,0 +1,27 @@
+kind: dq
+name: mart_payment_methods_dq
+depends_on: retail_mart.payment_methods
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_payment_methods_has_rows
+    dimension: completeness
+    description: retail_mart.payment_methods is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: payment_month
+  meta:
+    name: mart_payment_methods_payment_month_not_null
+    dimension: completeness
+    description: payment_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: payment_method
+  meta:
+    name: mart_payment_methods_payment_method_not_null
+    dimension: completeness
+    description: payment_method is always set
+profiles:
+- payment_method
+- payments
+- paid_value

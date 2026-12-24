@@ -1,0 +1,26 @@
+kind: metric
+name: fct_purchasing_volume_by_month
+measure: fct_purchasing.record_count
+ts: fct_purchasing.po_month
+granularity: month
+description: Number of purchase order rows, month by month, for fct purchasing.
+owner: akshaychametmdcio
+dimensions:
+- name: po_status
+  ref: fct_purchasing.po_status
+- name: po_amount_band
+  ref: fct_purchasing.po_amount_band
+- name: supplier_country
+  ref: fct_purchasing.supplier_country
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of record count from fct_purchasing.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,313 @@
+kind: semantic
+name: stg_support_tickets
+depends_on: retail_silver.support_tickets
+owner: akshaychametmdcio
+description: Cleaned support ticket records with calendar columns, value bands and related attributes. Customer service cases. One row per support
+  ticket.
+tags:
+- silver
+- customer_service
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: 'Cleaned support ticket records with calendar columns, value bands and related attributes. Customer service cases. This is cleaned,
+    joinable data in the customer service domain; grain: ticket_id. Refer to members as stg_support_tickets.<member>. Prefer the gold and mart
+    models for business questions.'
+  synonyms:
+  - support tickets
+  - support ticket
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many support tickets rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_support_tickets.record_count)
+
+      FROM stg_support_tickets;
+
+      '
+  - description: total resolution hours by ticket category
+    format: sql
+    query: "SELECT\n  stg_support_tickets.ticket_category,\n  MEASURE(stg_support_tickets.total_resolution_hours)\nFROM stg_support_tickets\n\
+      GROUP BY 1;\n"
+  - description: total resolution hours by ticket category (REST API)
+    format: rest
+    query: '{"measures": ["stg_support_tickets.total_resolution_hours"], "dimensions": ["stg_support_tickets.ticket_category"]}
+
+      '
+dimensions:
+- name: ticket_id
+  description: Unique identifier of the support ticket
+  tags:
+  - customer_service
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - ticket id
+    - ticket key
+- name: customer_id
+  description: Customer who raised it
+  tags:
+  - customer_service
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: employee_id
+  description: Agent who handled it
+  tags:
+  - customer_service
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - employee id
+    - employee key
+- name: opened_on
+  description: Date the ticket was opened
+  tags:
+  - customer_service
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened on
+- name: ticket_category
+  description: 'Subject of the ticket. One of: delivery, payment, product, return, account'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - ticket category
+- name: priority
+  description: 'Urgency. One of: low, medium, high, urgent'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - priority
+- name: ticket_status
+  description: 'Current state. One of: resolved, resolved, resolved, open, waiting'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - ticket status
+- name: resolution_hours
+  description: Hours to resolve
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - resolution hours
+- name: satisfaction_score
+  description: Customer rating from 1 to 5
+  tags:
+  - customer_service
+  - rate
+  ai_context:
+    synonyms:
+    - satisfaction score
+- name: is_escalated
+  description: True when escalated to a supervisor
+  tags:
+  - customer_service
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is escalated
+- name: opened_month
+  description: First day of the month of opened on
+  tags:
+  - customer_service
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened month
+- name: opened_weekday
+  description: Day of week of opened on
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - opened weekday
+- name: customer_region
+  description: 'Sales region the customer lives in. One of: north, south, east, west, central (from the customer)'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer region
+- name: loyalty_tier
+  description: 'Loyalty programme tier. One of: bronze, silver, gold, platinum (from the customer)'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - loyalty tier
+- name: job_role
+  description: 'Role of the employee. One of: associate, cashier, supervisor, manager, support_agent (from the employee)'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - job role
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_support_tickets.ticket_id}'
+  description: Number of support ticket rows
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of support ticket rows. Computed from support tickets (support ticket grain).
+    synonyms:
+    - how many support tickets
+    - count of support tickets
+- name: distinct_customers
+  type: count_distinct
+  expression: '{stg_support_tickets.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from support tickets (support ticket grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: distinct_employees
+  type: count_distinct
+  expression: '{stg_support_tickets.employee_id}'
+  description: Number of different employee values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different employee values. Computed from support tickets (support ticket grain).
+    synonyms:
+    - unique employee
+    - number of employees
+- name: total_resolution_hours
+  type: sum
+  expression: '{stg_support_tickets.resolution_hours}'
+  description: Total resolution hours
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total resolution hours. Computed from support tickets (support ticket grain).
+    synonyms:
+    - sum of resolution hours
+    - resolution hours
+- name: average_satisfaction_score
+  type: avg
+  expression: '{stg_support_tickets.satisfaction_score}'
+  description: Average satisfaction score
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Average satisfaction score. Computed from support tickets (support ticket grain).
+    synonyms:
+    - mean satisfaction score
+- name: escalated_count
+  type: number
+  expression: SUM(CASE WHEN {stg_support_tickets.is_escalated} THEN 1 ELSE 0 END)
+  description: Number of support ticket rows where is escalated is true
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of support ticket rows where is escalated is true. Computed from support tickets (support ticket grain).
+    synonyms:
+    - how many escalated
+- name: escalated_share
+  type: number
+  expression: AVG(CASE WHEN {stg_support_tickets.is_escalated} THEN 1.0 ELSE 0.0 END)
+  description: Share of support ticket rows where is escalated is true, from 0 to 1
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Share of support ticket rows where is escalated is true, from 0 to 1. Computed from support tickets (support ticket grain).
+    synonyms:
+    - escalated rate
+    - percentage escalated
+segments:
+- name: escalated_only
+  expression: '{stg_support_tickets.is_escalated} = TRUE'
+  description: Only rows where is escalated is true
+  ai_context:
+    synonyms:
+    - only escalated
+- name: ticket_category_is_delivery
+  expression: '{stg_support_tickets.ticket_category} = ''delivery'''
+  description: Only rows where ticket category is delivery
+  ai_context:
+    synonyms:
+    - delivery support tickets
+- name: priority_is_low
+  expression: '{stg_support_tickets.priority} = ''low'''
+  description: Only rows where priority is low
+  ai_context:
+    synonyms:
+    - low support tickets
+joins:
+- name: stg_customers
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to stg_customers for attributes of the customer.
+- name: stg_employees
+  type: many_to_one
+  'on': employee_id
+  ai_context:
+    instructions: Join to stg_employees for attributes of the employee.

@@ -1,0 +1,264 @@
+kind: semantic
+name: stg_campaigns
+depends_on: retail_silver.campaigns
+owner: akshaychametmdcio
+description: Cleaned campaign records with calendar columns, value bands and related attributes. Marketing campaigns. One row per campaign.
+tags:
+- silver
+- marketing
+terms:
+- glossary.marketing
+ai_context:
+  instructions: 'Cleaned campaign records with calendar columns, value bands and related attributes. Marketing campaigns. This is cleaned, joinable
+    data in the marketing domain; grain: campaign_id. Refer to members as stg_campaigns.<member>. Prefer the gold and mart models for business
+    questions.'
+  synonyms:
+  - campaigns
+  - campaign
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many campaigns rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_campaigns.record_count)
+
+      FROM stg_campaigns;
+
+      '
+  - description: total budget amount by campaign channel
+    format: sql
+    query: "SELECT\n  stg_campaigns.campaign_channel,\n  MEASURE(stg_campaigns.total_budget_amount)\nFROM stg_campaigns\nGROUP BY 1;\n"
+  - description: total budget amount by campaign channel (REST API)
+    format: rest
+    query: '{"measures": ["stg_campaigns.total_budget_amount"], "dimensions": ["stg_campaigns.campaign_channel"]}
+
+      '
+dimensions:
+- name: campaign_id
+  description: Unique identifier of the campaign
+  tags:
+  - marketing
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: campaign_name
+  description: Name of the campaign
+  tags:
+  - marketing
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign name
+- name: campaign_channel
+  description: 'Marketing channel. One of: search, social, email, display, affiliate, tv'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign channel
+- name: objective
+  description: 'What the campaign aims for. One of: acquisition, retention, clearance, awareness'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - objective
+- name: start_date
+  description: First day of the campaign
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - start date
+- name: budget_amount
+  description: Planned spend, in US dollars
+  tags:
+  - marketing
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - budget amount
+- name: spend_amount
+  description: Actual spend, in US dollars
+  tags:
+  - marketing
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - spend amount
+- name: impressions
+  description: Times the adverts were shown
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - impressions
+- name: clicks
+  description: Clicks on the adverts
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - clicks
+- name: start_month
+  description: First day of the month of start date
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - start month
+- name: start_weekday
+  description: Day of week of start date
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - start weekday
+- name: budget_amount_band
+  description: 'Size band of budget amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - budget amount band
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_campaigns.campaign_id}'
+  description: Number of campaign rows
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of campaign rows. Computed from campaigns (campaign grain).
+    synonyms:
+    - how many campaigns
+    - count of campaigns
+- name: total_budget_amount
+  type: sum
+  expression: '{stg_campaigns.budget_amount}'
+  description: Total budget amount in US dollars
+  tags:
+  - money
+  - marketing
+  ai_context:
+    instructions: Total budget amount in US dollars. Computed from campaigns (campaign grain).
+    synonyms:
+    - sum of budget amount
+    - budget amount
+- name: average_budget_amount
+  type: avg
+  expression: '{stg_campaigns.budget_amount}'
+  description: Average budget amount per campaign in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average budget amount per campaign in US dollars. Computed from campaigns (campaign grain).
+    synonyms:
+    - mean budget amount
+    - typical budget amount
+- name: total_spend_amount
+  type: sum
+  expression: '{stg_campaigns.spend_amount}'
+  description: Total spend amount in US dollars
+  tags:
+  - money
+  - marketing
+  ai_context:
+    instructions: Total spend amount in US dollars. Computed from campaigns (campaign grain).
+    synonyms:
+    - sum of spend amount
+    - spend amount
+- name: average_spend_amount
+  type: avg
+  expression: '{stg_campaigns.spend_amount}'
+  description: Average spend amount per campaign in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average spend amount per campaign in US dollars. Computed from campaigns (campaign grain).
+    synonyms:
+    - mean spend amount
+    - typical spend amount
+- name: total_impressions
+  type: sum
+  expression: '{stg_campaigns.impressions}'
+  description: Total impressions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total impressions. Computed from campaigns (campaign grain).
+    synonyms:
+    - sum of impressions
+    - impressions
+- name: total_clicks
+  type: sum
+  expression: '{stg_campaigns.clicks}'
+  description: Total clicks
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total clicks. Computed from campaigns (campaign grain).
+    synonyms:
+    - sum of clicks
+    - clicks
+segments:
+- name: campaign_channel_is_search
+  expression: '{stg_campaigns.campaign_channel} = ''search'''
+  description: Only rows where campaign channel is search
+  ai_context:
+    synonyms:
+    - search campaigns
+- name: objective_is_acquisition
+  expression: '{stg_campaigns.objective} = ''acquisition'''
+  description: Only rows where objective is acquisition
+  ai_context:
+    synonyms:
+    - acquisition campaigns

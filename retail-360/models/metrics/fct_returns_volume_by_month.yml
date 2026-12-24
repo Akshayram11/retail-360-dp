@@ -1,0 +1,26 @@
+kind: metric
+name: fct_returns_volume_by_month
+measure: fct_returns.record_count
+ts: fct_returns.return_month
+granularity: month
+description: Number of return rows, month by month, for fct returns.
+owner: akshaychametmdcio
+dimensions:
+- name: return_condition
+  ref: fct_returns.return_condition
+- name: restocking_cost_band
+  ref: fct_returns.restocking_cost_band
+- name: warehouse_region
+  ref: fct_returns.warehouse_region
+tags:
+- customer_service
+- trend
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: Monthly trend of record count from fct_returns.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,230 @@
+kind: semantic
+name: raw_shipments
+depends_on: retail_bronze.shipments
+owner: akshaychametmdcio
+description: Raw shipment records as loaded from the source system. Deliveries of orders from a warehouse. One row per shipment.
+tags:
+- bronze
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Raw shipment records as loaded from the source system. Deliveries of orders from a warehouse. This is raw source data in the
+    supply chain domain; grain: shipment_id. Refer to members as raw_shipments.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - shipments
+  - shipment
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many shipments rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_shipments.record_count)
+
+      FROM raw_shipments;
+
+      '
+  - description: total transit days by carrier
+    format: sql
+    query: "SELECT\n  raw_shipments.carrier,\n  MEASURE(raw_shipments.total_transit_days)\nFROM raw_shipments\nGROUP BY 1;\n"
+  - description: total transit days by carrier (REST API)
+    format: rest
+    query: '{"measures": ["raw_shipments.total_transit_days"], "dimensions": ["raw_shipments.carrier"]}
+
+      '
+dimensions:
+- name: shipment_id
+  description: Unique identifier of the shipment
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - shipment id
+    - shipment key
+- name: order_id
+  description: Order delivered
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: warehouse_id
+  description: Warehouse that shipped it
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: shipped_date
+  description: Date the parcel left the warehouse
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - shipped date
+- name: carrier
+  description: 'Delivery company. One of: dhl, fedex, ups, bluedart, inhouse'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - carrier
+- name: transit_days
+  description: Days in transit
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - transit days
+- name: shipping_cost
+  description: Cost paid to the carrier, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping cost
+- name: is_delayed
+  description: True when delivered after the promise date
+  tags:
+  - supply_chain
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is delayed
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_shipments.shipment_id}'
+  description: Number of shipment rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of shipment rows. Computed from shipments (shipment grain).
+    synonyms:
+    - how many shipments
+    - count of shipments
+- name: distinct_orders
+  type: count_distinct
+  expression: '{raw_shipments.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from shipments (shipment grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{raw_shipments.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from shipments (shipment grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: total_transit_days
+  type: sum
+  expression: '{raw_shipments.transit_days}'
+  description: Total transit days
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total transit days. Computed from shipments (shipment grain).
+    synonyms:
+    - sum of transit days
+    - transit days
+- name: total_shipping_cost
+  type: sum
+  expression: '{raw_shipments.shipping_cost}'
+  description: Total shipping cost in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total shipping cost in US dollars. Computed from shipments (shipment grain).
+    synonyms:
+    - sum of shipping cost
+    - shipping cost
+- name: average_shipping_cost
+  type: avg
+  expression: '{raw_shipments.shipping_cost}'
+  description: Average shipping cost per shipment in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping cost per shipment in US dollars. Computed from shipments (shipment grain).
+    synonyms:
+    - mean shipping cost
+    - typical shipping cost
+- name: delayed_count
+  type: number
+  expression: SUM(CASE WHEN {raw_shipments.is_delayed} THEN 1 ELSE 0 END)
+  description: Number of shipment rows where is delayed is true
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of shipment rows where is delayed is true. Computed from shipments (shipment grain).
+    synonyms:
+    - how many delayed
+- name: delayed_share
+  type: number
+  expression: AVG(CASE WHEN {raw_shipments.is_delayed} THEN 1.0 ELSE 0.0 END)
+  description: Share of shipment rows where is delayed is true, from 0 to 1
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Share of shipment rows where is delayed is true, from 0 to 1. Computed from shipments (shipment grain).
+    synonyms:
+    - delayed rate
+    - percentage delayed
+segments:
+- name: delayed_only
+  expression: '{raw_shipments.is_delayed} = TRUE'
+  description: Only rows where is delayed is true
+  ai_context:
+    synonyms:
+    - only delayed
+- name: carrier_is_dhl
+  expression: '{raw_shipments.carrier} = ''dhl'''
+  description: Only rows where carrier is dhl
+  ai_context:
+    synonyms:
+    - dhl shipments

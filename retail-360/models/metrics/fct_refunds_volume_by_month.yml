@@ -1,0 +1,26 @@
+kind: metric
+name: fct_refunds_volume_by_month
+measure: fct_refunds.record_count
+ts: fct_refunds.refund_month
+granularity: month
+description: Number of refund rows, month by month, for fct refunds.
+owner: akshaychametmdcio
+dimensions:
+- name: refund_reason
+  ref: fct_refunds.refund_reason
+- name: refund_amount_band
+  ref: fct_refunds.refund_amount_band
+- name: sales_channel
+  ref: fct_refunds.sales_channel
+tags:
+- finance
+- trend
+terms:
+- glossary.finance
+ai_context:
+  instructions: Monthly trend of record count from fct_refunds.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,138 @@
+kind: semantic
+name: raw_categories
+depends_on: retail_bronze.categories
+owner: akshaychametmdcio
+description: Raw category records as loaded from the source system. Product categories used to group the assortment. One row per category.
+tags:
+- bronze
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Raw category records as loaded from the source system. Product categories used to group the assortment. This is raw source data
+    in the merchandising domain; grain: category_id. Refer to members as raw_categories.<member>. Prefer the gold and mart models for business
+    questions.'
+  synonyms:
+  - categories
+  - category
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many categories rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_categories.record_count)
+
+      FROM raw_categories;
+
+      '
+dimensions:
+- name: category_id
+  description: Unique identifier of the category
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: category_name
+  description: Display name of the category
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - category name
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: target_margin_pct
+  description: Gross margin the category is planned to earn, in percent
+  tags:
+  - merchandising
+  - rate
+  ai_context:
+    synonyms:
+    - target margin pct
+- name: is_seasonal
+  description: True when demand is seasonal
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is seasonal
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_categories.category_id}'
+  description: Number of category rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of category rows. Computed from categories (category grain).
+    synonyms:
+    - how many categories
+    - count of categories
+- name: average_target_margin_pct
+  type: avg
+  expression: '{raw_categories.target_margin_pct}'
+  description: Average target margin pct
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Average target margin pct. Computed from categories (category grain).
+    synonyms:
+    - mean target margin pct
+- name: seasonal_count
+  type: number
+  expression: SUM(CASE WHEN {raw_categories.is_seasonal} THEN 1 ELSE 0 END)
+  description: Number of category rows where is seasonal is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of category rows where is seasonal is true. Computed from categories (category grain).
+    synonyms:
+    - how many seasonal
+- name: seasonal_share
+  type: number
+  expression: AVG(CASE WHEN {raw_categories.is_seasonal} THEN 1.0 ELSE 0.0 END)
+  description: Share of category rows where is seasonal is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of category rows where is seasonal is true, from 0 to 1. Computed from categories (category grain).
+    synonyms:
+    - seasonal rate
+    - percentage seasonal
+segments:
+- name: seasonal_only
+  expression: '{raw_categories.is_seasonal} = TRUE'
+  description: Only rows where is seasonal is true
+  ai_context:
+    synonyms:
+    - only seasonal
+- name: department_is_electronics
+  expression: '{raw_categories.department} = ''electronics'''
+  description: Only rows where department is electronics
+  ai_context:
+    synonyms:
+    - electronics categories

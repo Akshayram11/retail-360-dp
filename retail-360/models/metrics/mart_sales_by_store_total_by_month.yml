@@ -1,0 +1,20 @@
+kind: metric
+name: mart_sales_by_store_total_by_month
+measure: mart_sales_by_store.total_orders
+ts: mart_sales_by_store.order_month
+granularity: month
+description: Total orders, month by month, for sales by store.
+owner: akshaychametmdcio
+dimensions: []
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of total orders from mart_sales_by_store.
+  synonyms:
+  - monthly total orders
+  - total orders trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,507 @@
+kind: semantic
+name: dim_product
+depends_on: retail_gold.dim_product
+owner: akshaychametmdcio
+description: 'Conformed product dimension: one row per product, used to slice every fact. One row per product.'
+tags:
+- gold
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Conformed product dimension: one row per product, used to slice every fact. This is the conformed dimensions and facts to report
+    from in the merchandising domain; grain: product_id. Refer to members as dim_product.<member>. Use this for business questions.'
+  synonyms:
+  - dim product
+  - product
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim product rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_product.record_count)
+
+      FROM dim_product;
+
+      '
+  - description: total list price by launch weekday
+    format: sql
+    query: "SELECT\n  dim_product.launch_weekday,\n  MEASURE(dim_product.total_list_price)\nFROM dim_product\nGROUP BY 1;\n"
+  - description: total list price by launch weekday (REST API)
+    format: rest
+    query: '{"measures": ["dim_product.total_list_price"], "dimensions": ["dim_product.launch_weekday"]}
+
+      '
+dimensions:
+- name: product_id
+  description: Unique identifier of the product
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: product_name
+  description: Display name of the product
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - product name
+- name: category_id
+  description: Category of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: brand_id
+  description: Brand of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: supplier_id
+  description: Main supplier of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: list_price
+  description: Recommended selling price, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - list price
+- name: unit_cost
+  description: Cost to buy one unit, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - unit cost
+- name: weight_grams
+  description: Shipping weight in grams
+  tags:
+  - merchandising
+  - qty
+  ai_context:
+    synonyms:
+    - weight grams
+- name: launch_date
+  description: Date the product was first sold
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch date
+- name: is_discontinued
+  description: True when no longer replenished
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is discontinued
+- name: launch_month
+  description: First day of the month of launch date
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch month
+- name: launch_weekday
+  description: Day of week of launch date
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - launch weekday
+- name: list_price_band
+  description: 'Size band of list price: low under 50, medium under 500, high otherwise'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - list price band
+- name: category_name
+  description: Display name of the category (from the category)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - category name
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports (from the category)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: brand_name
+  description: Display name of the brand (from the brand)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand name
+- name: brand_tier
+  description: 'Positioning of the brand. One of: value, mid, premium, luxury (from the brand)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand tier
+- name: supplier_country
+  description: 'Country the supplier ships from. One of: US, IN, DE, CN, VN, MX (from the supplier)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier country
+- name: target_margin_pct
+  description: Gross margin the category is planned to earn, in percent (from the category)
+  tags:
+  - merchandising
+  - rate
+  ai_context:
+    synonyms:
+    - target margin pct
+- name: is_private_label
+  description: True for the retailer's own brand (from the brand)
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is private label
+- name: supplier_name
+  description: Legal name of the supplier (from the supplier)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier name
+- name: is_preferred
+  description: True for preferred suppliers (from the supplier)
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is preferred
+- name: unit_margin
+  description: List price minus unit cost, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - unit margin
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_product.product_id}'
+  description: Number of product rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows. Computed from dim product (product grain).
+    synonyms:
+    - how many dim product
+    - count of dim product
+- name: distinct_categorys
+  type: count_distinct
+  expression: '{dim_product.category_id}'
+  description: Number of different category values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different category values. Computed from dim product (product grain).
+    synonyms:
+    - unique category
+    - number of categorys
+- name: distinct_brands
+  type: count_distinct
+  expression: '{dim_product.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from dim product (product grain).
+    synonyms:
+    - unique brand
+    - number of brands
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{dim_product.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from dim product (product grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: total_list_price
+  type: sum
+  expression: '{dim_product.list_price}'
+  description: Total list price in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total list price in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - sum of list price
+    - list price
+- name: average_list_price
+  type: avg
+  expression: '{dim_product.list_price}'
+  description: Average list price per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average list price per product in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - mean list price
+    - typical list price
+- name: total_unit_cost
+  type: sum
+  expression: '{dim_product.unit_cost}'
+  description: Total unit cost in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total unit cost in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - sum of unit cost
+    - unit cost
+- name: average_unit_cost
+  type: avg
+  expression: '{dim_product.unit_cost}'
+  description: Average unit cost per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit cost per product in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - mean unit cost
+    - typical unit cost
+- name: total_weight_grams
+  type: sum
+  expression: '{dim_product.weight_grams}'
+  description: Total weight grams
+  tags:
+  - volume
+  - merchandising
+  ai_context:
+    instructions: Total weight grams. Computed from dim product (product grain).
+    synonyms:
+    - sum of weight grams
+    - weight grams
+- name: discontinued_count
+  type: number
+  expression: SUM(CASE WHEN {dim_product.is_discontinued} THEN 1 ELSE 0 END)
+  description: Number of product rows where is discontinued is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is discontinued is true. Computed from dim product (product grain).
+    synonyms:
+    - how many discontinued
+- name: discontinued_share
+  type: number
+  expression: AVG(CASE WHEN {dim_product.is_discontinued} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is discontinued is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is discontinued is true, from 0 to 1. Computed from dim product (product grain).
+    synonyms:
+    - discontinued rate
+    - percentage discontinued
+- name: average_target_margin_pct
+  type: avg
+  expression: '{dim_product.target_margin_pct}'
+  description: Average target margin pct
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Average target margin pct. Computed from dim product (product grain).
+    synonyms:
+    - mean target margin pct
+- name: private_label_count
+  type: number
+  expression: SUM(CASE WHEN {dim_product.is_private_label} THEN 1 ELSE 0 END)
+  description: Number of product rows where is private label is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is private label is true. Computed from dim product (product grain).
+    synonyms:
+    - how many private label
+- name: private_label_share
+  type: number
+  expression: AVG(CASE WHEN {dim_product.is_private_label} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is private label is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is private label is true, from 0 to 1. Computed from dim product (product grain).
+    synonyms:
+    - private label rate
+    - percentage private label
+- name: preferred_count
+  type: number
+  expression: SUM(CASE WHEN {dim_product.is_preferred} THEN 1 ELSE 0 END)
+  description: Number of product rows where is preferred is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is preferred is true. Computed from dim product (product grain).
+    synonyms:
+    - how many preferred
+- name: preferred_share
+  type: number
+  expression: AVG(CASE WHEN {dim_product.is_preferred} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is preferred is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is preferred is true, from 0 to 1. Computed from dim product (product grain).
+    synonyms:
+    - preferred rate
+    - percentage preferred
+- name: total_unit_margin
+  type: sum
+  expression: '{dim_product.unit_margin}'
+  description: Total unit margin in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total unit margin in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - sum of unit margin
+    - unit margin
+- name: average_unit_margin
+  type: avg
+  expression: '{dim_product.unit_margin}'
+  description: Average unit margin per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit margin per product in US dollars. Computed from dim product (product grain).
+    synonyms:
+    - mean unit margin
+    - typical unit margin
+segments:
+- name: discontinued_only
+  expression: '{dim_product.is_discontinued} = TRUE'
+  description: Only rows where is discontinued is true
+  ai_context:
+    synonyms:
+    - only discontinued
+- name: private_label_only
+  expression: '{dim_product.is_private_label} = TRUE'
+  description: Only rows where is private label is true
+  ai_context:
+    synonyms:
+    - only private label
+- name: preferred_only
+  expression: '{dim_product.is_preferred} = TRUE'
+  description: Only rows where is preferred is true
+  ai_context:
+    synonyms:
+    - only preferred

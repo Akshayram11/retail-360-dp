@@ -1,0 +1,158 @@
+kind: semantic
+name: mart_return_conditions
+depends_on: retail_mart.return_conditions
+owner: akshaychametmdcio
+description: Monthly returns by item condition. One row per return month and return condition combination.
+tags:
+- mart
+- customer_service
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: 'Monthly returns by item condition. This is pre-summarised figures in the customer service domain; grain: return_month, return_condition.
+    Refer to members as mart_return_conditions.<member>. Use this for business questions.'
+  synonyms:
+  - return conditions
+  - return month and return condition combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many return conditions rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_return_conditions.record_count)
+
+      FROM mart_return_conditions;
+
+      '
+  - description: total returns by return condition
+    format: sql
+    query: "SELECT\n  mart_return_conditions.return_condition,\n  MEASURE(mart_return_conditions.total_returns)\nFROM mart_return_conditions\n\
+      GROUP BY 1;\n"
+  - description: total returns by return condition (REST API)
+    format: rest
+    query: '{"measures": ["mart_return_conditions.total_returns"], "dimensions": ["mart_return_conditions.return_condition"]}
+
+      '
+dimensions:
+- name: return_month
+  description: First day of the month of return date
+  tags:
+  - customer_service
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - return month
+- name: return_condition
+  description: 'State of the returned item. One of: unopened, opened, damaged, defective'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - return condition
+- name: returns
+  description: Number of returns
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - returns
+- name: returned_units
+  description: Units returned
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - returned units
+- name: handling_cost
+  description: Cost of handling, in US dollars
+  tags:
+  - customer_service
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - handling cost
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_return_conditions.return_month}'
+  description: Number of return month and return condition combination rows
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of return month and return condition combination rows. Computed from return conditions (return month and return condition
+      combination grain).
+    synonyms:
+    - how many return conditions
+    - count of return conditions
+- name: total_returns
+  type: sum
+  expression: '{mart_return_conditions.returns}'
+  description: Total returns
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total returns. Computed from return conditions (return month and return condition combination grain).
+    synonyms:
+    - sum of returns
+    - returns
+- name: total_returned_units
+  type: sum
+  expression: '{mart_return_conditions.returned_units}'
+  description: Total returned units
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total returned units. Computed from return conditions (return month and return condition combination grain).
+    synonyms:
+    - sum of returned units
+    - returned units
+- name: total_handling_cost
+  type: sum
+  expression: '{mart_return_conditions.handling_cost}'
+  description: Total handling cost in US dollars
+  tags:
+  - money
+  - customer_service
+  ai_context:
+    instructions: Total handling cost in US dollars. Computed from return conditions (return month and return condition combination grain).
+    synonyms:
+    - sum of handling cost
+    - handling cost
+- name: average_handling_cost
+  type: avg
+  expression: '{mart_return_conditions.handling_cost}'
+  description: Average handling cost per return month and return condition combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average handling cost per return month and return condition combination in US dollars. Computed from return conditions (return
+      month and return condition combination grain).
+    synonyms:
+    - mean handling cost
+    - typical handling cost
+segments:
+- name: return_condition_is_unopened
+  expression: '{mart_return_conditions.return_condition} = ''unopened'''
+  description: Only rows where return condition is unopened
+  ai_context:
+    synonyms:
+    - unopened return conditions

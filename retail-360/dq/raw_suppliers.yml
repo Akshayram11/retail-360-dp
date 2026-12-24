@@ -1,0 +1,27 @@
+kind: dq
+name: raw_suppliers_dq
+depends_on: retail_bronze.suppliers
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_suppliers_has_rows
+    dimension: completeness
+    description: retail_bronze.suppliers is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: supplier_id
+  meta:
+    name: raw_suppliers_supplier_id_not_null
+    dimension: completeness
+    description: supplier_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: supplier_id
+  meta:
+    name: raw_suppliers_supplier_id_unique
+    dimension: uniqueness
+    description: supplier_id is the grain
+profiles:
+- supplier_country
+- payment_terms
+- lead_time_days

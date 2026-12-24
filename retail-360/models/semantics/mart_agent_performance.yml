@@ -1,0 +1,131 @@
+kind: semantic
+name: mart_agent_performance
+depends_on: retail_mart.agent_performance
+owner: akshaychametmdcio
+description: Workload and satisfaction per support agent. One row per employee combination.
+tags:
+- mart
+- customer_service
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: 'Workload and satisfaction per support agent. This is pre-summarised figures in the customer service domain; grain: employee_id.
+    Refer to members as mart_agent_performance.<member>. Use this for business questions.'
+  synonyms:
+  - agent performance
+  - employee combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many agent performance rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_agent_performance.record_count)
+
+      FROM mart_agent_performance;
+
+      '
+dimensions:
+- name: employee_id
+  description: Agent who handled it
+  tags:
+  - customer_service
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - employee id
+    - employee key
+- name: tickets
+  description: Number of tickets
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - tickets
+- name: escalations
+  description: Tickets escalated
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - escalations
+- name: avg_resolution_hours
+  description: Average hours to resolve
+  tags:
+  - customer_service
+  - rate
+  ai_context:
+    synonyms:
+    - avg resolution hours
+- name: avg_satisfaction
+  description: Average customer rating
+  tags:
+  - customer_service
+  - rate
+  ai_context:
+    synonyms:
+    - avg satisfaction
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_agent_performance.employee_id}'
+  description: Number of employee combination rows
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of employee combination rows. Computed from agent performance (employee combination grain).
+    synonyms:
+    - how many agent performance
+    - count of agent performance
+- name: total_tickets
+  type: sum
+  expression: '{mart_agent_performance.tickets}'
+  description: Total tickets
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total tickets. Computed from agent performance (employee combination grain).
+    synonyms:
+    - sum of tickets
+    - tickets
+- name: total_escalations
+  type: sum
+  expression: '{mart_agent_performance.escalations}'
+  description: Total escalations
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total escalations. Computed from agent performance (employee combination grain).
+    synonyms:
+    - sum of escalations
+    - escalations
+- name: average_avg_resolution_hours
+  type: avg
+  expression: '{mart_agent_performance.avg_resolution_hours}'
+  description: Average avg resolution hours
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Average avg resolution hours. Computed from agent performance (employee combination grain).
+    synonyms:
+    - mean avg resolution hours
+- name: average_avg_satisfaction
+  type: avg
+  expression: '{mart_agent_performance.avg_satisfaction}'
+  description: Average avg satisfaction
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Average avg satisfaction. Computed from agent performance (employee combination grain).
+    synonyms:
+    - mean avg satisfaction

@@ -1,0 +1,216 @@
+kind: semantic
+name: mart_customer_value
+depends_on: retail_mart.customer_value
+owner: akshaychametmdcio
+description: Lifetime value of each customer. One row per customer combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Lifetime value of each customer. This is pre-summarised figures in the sales domain; grain: customer_id. Refer to members as
+    mart_customer_value.<member>. Use this for business questions.'
+  synonyms:
+  - customer value
+  - customer combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many customer value rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_customer_value.record_count)
+
+      FROM mart_customer_value;
+
+      '
+dimensions:
+- name: customer_id
+  description: Customer who placed the order
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: orders
+  description: Number of orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+- name: net_revenue
+  description: Net revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - net revenue
+- name: discounts
+  description: Discount given, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - discounts
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: buyers
+  description: Distinct customers who ordered
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - buyers
+- name: avg_order_value
+  description: Average net revenue per order, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - avg order value
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_customer_value.customer_id}'
+  description: Number of customer combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of customer combination rows. Computed from customer value (customer combination grain).
+    synonyms:
+    - how many customer value
+    - count of customer value
+- name: total_orders
+  type: sum
+  expression: '{mart_customer_value.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of orders
+    - orders
+- name: total_net_revenue
+  type: sum
+  expression: '{mart_customer_value.net_revenue}'
+  description: Total net revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total net revenue in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of net revenue
+    - net revenue
+- name: average_net_revenue
+  type: avg
+  expression: '{mart_customer_value.net_revenue}'
+  description: Average net revenue per customer combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average net revenue per customer combination in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - mean net revenue
+    - typical net revenue
+- name: total_discounts
+  type: sum
+  expression: '{mart_customer_value.discounts}'
+  description: Total discounts in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total discounts in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of discounts
+    - discounts
+- name: average_discounts
+  type: avg
+  expression: '{mart_customer_value.discounts}'
+  description: Average discounts per customer combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average discounts per customer combination in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - mean discounts
+    - typical discounts
+- name: total_units
+  type: sum
+  expression: '{mart_customer_value.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_buyers
+  type: sum
+  expression: '{mart_customer_value.buyers}'
+  description: Total buyers
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total buyers. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of buyers
+    - buyers
+- name: total_avg_order_value
+  type: sum
+  expression: '{mart_customer_value.avg_order_value}'
+  description: Total avg order value in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total avg order value in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - sum of avg order value
+    - avg order value
+- name: average_avg_order_value
+  type: avg
+  expression: '{mart_customer_value.avg_order_value}'
+  description: Average avg order value per customer combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average avg order value per customer combination in US dollars. Computed from customer value (customer combination grain).
+    synonyms:
+    - mean avg order value
+    - typical avg order value

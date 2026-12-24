@@ -1,0 +1,22 @@
+kind: metric
+name: mart_payment_methods_total_by_month
+measure: mart_payment_methods.total_payments
+ts: mart_payment_methods.payment_month
+granularity: month
+description: Total payments, month by month, for payment methods.
+owner: akshaychametmdcio
+dimensions:
+- name: payment_method
+  ref: mart_payment_methods.payment_method
+tags:
+- finance
+- trend
+terms:
+- glossary.finance
+ai_context:
+  instructions: Monthly trend of total payments from mart_payment_methods.
+  synonyms:
+  - monthly total payments
+  - total payments trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,177 @@
+kind: semantic
+name: raw_stores
+depends_on: retail_bronze.stores
+owner: akshaychametmdcio
+description: Raw store records as loaded from the source system. Physical retail stores. One row per store.
+tags:
+- bronze
+- store_operations
+terms:
+- glossary.store_operations
+ai_context:
+  instructions: 'Raw store records as loaded from the source system. Physical retail stores. This is raw source data in the store operations domain;
+    grain: store_id. Refer to members as raw_stores.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - stores
+  - store
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many stores rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_stores.record_count)
+
+      FROM raw_stores;
+
+      '
+  - description: total floor area sqft by store region
+    format: sql
+    query: "SELECT\n  raw_stores.store_region,\n  MEASURE(raw_stores.total_floor_area_sqft)\nFROM raw_stores\nGROUP BY 1;\n"
+  - description: total floor area sqft by store region (REST API)
+    format: rest
+    query: '{"measures": ["raw_stores.total_floor_area_sqft"], "dimensions": ["raw_stores.store_region"]}
+
+      '
+dimensions:
+- name: store_id
+  description: Unique identifier of the store
+  tags:
+  - store_operations
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - store id
+    - store key
+- name: store_name
+  description: Display name of the store
+  tags:
+  - store_operations
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store name
+- name: store_region
+  description: 'Sales region of the store. One of: north, south, east, west, central'
+  tags:
+  - store_operations
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store region
+- name: store_format
+  description: 'Store format. One of: flagship, standard, express, outlet'
+  tags:
+  - store_operations
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store format
+- name: floor_area_sqft
+  description: Selling floor area in square feet
+  tags:
+  - store_operations
+  - qty
+  ai_context:
+    synonyms:
+    - floor area sqft
+- name: store_opened_date
+  description: Date the store opened
+  tags:
+  - store_operations
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - store opened date
+- name: is_franchise
+  description: True when run by a franchisee
+  tags:
+  - store_operations
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is franchise
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_stores.store_id}'
+  description: Number of store rows
+  tags:
+  - count
+  - store_operations
+  ai_context:
+    instructions: Number of store rows. Computed from stores (store grain).
+    synonyms:
+    - how many stores
+    - count of stores
+- name: total_floor_area_sqft
+  type: sum
+  expression: '{raw_stores.floor_area_sqft}'
+  description: Total floor area sqft
+  tags:
+  - volume
+  - store_operations
+  ai_context:
+    instructions: Total floor area sqft. Computed from stores (store grain).
+    synonyms:
+    - sum of floor area sqft
+    - floor area sqft
+- name: franchise_count
+  type: number
+  expression: SUM(CASE WHEN {raw_stores.is_franchise} THEN 1 ELSE 0 END)
+  description: Number of store rows where is franchise is true
+  tags:
+  - count
+  - store_operations
+  ai_context:
+    instructions: Number of store rows where is franchise is true. Computed from stores (store grain).
+    synonyms:
+    - how many franchise
+- name: franchise_share
+  type: number
+  expression: AVG(CASE WHEN {raw_stores.is_franchise} THEN 1.0 ELSE 0.0 END)
+  description: Share of store rows where is franchise is true, from 0 to 1
+  tags:
+  - ratio
+  - store_operations
+  ai_context:
+    instructions: Share of store rows where is franchise is true, from 0 to 1. Computed from stores (store grain).
+    synonyms:
+    - franchise rate
+    - percentage franchise
+segments:
+- name: franchise_only
+  expression: '{raw_stores.is_franchise} = TRUE'
+  description: Only rows where is franchise is true
+  ai_context:
+    synonyms:
+    - only franchise
+- name: store_region_is_north
+  expression: '{raw_stores.store_region} = ''north'''
+  description: Only rows where store region is north
+  ai_context:
+    synonyms:
+    - north stores
+- name: store_format_is_flagship
+  expression: '{raw_stores.store_format} = ''flagship'''
+  description: Only rows where store format is flagship
+  ai_context:
+    synonyms:
+    - flagship stores

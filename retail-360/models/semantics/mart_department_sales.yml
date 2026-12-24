@@ -1,0 +1,215 @@
+kind: semantic
+name: mart_department_sales
+depends_on: retail_mart.department_sales
+owner: akshaychametmdcio
+description: Monthly sales and margin by department. One row per department and order month combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Monthly sales and margin by department. This is pre-summarised figures in the sales domain; grain: department, order_month. Refer
+    to members as mart_department_sales.<member>. Use this for business questions.'
+  synonyms:
+  - department sales
+  - department and order month combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many department sales rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_department_sales.record_count)
+
+      FROM mart_department_sales;
+
+      '
+  - description: total lines by department
+    format: sql
+    query: "SELECT\n  mart_department_sales.department,\n  MEASURE(mart_department_sales.total_lines)\nFROM mart_department_sales\nGROUP BY 1;\n"
+  - description: total lines by department (REST API)
+    format: rest
+    query: '{"measures": ["mart_department_sales.total_lines"], "dimensions": ["mart_department_sales.department"]}
+
+      '
+dimensions:
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: order_month
+  description: First day of the month of order date
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order month
+- name: lines
+  description: Number of order lines
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - lines
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: revenue
+  description: Line revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - revenue
+- name: margin
+  description: Line margin, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - margin
+- name: orders
+  description: Distinct orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_department_sales.department}'
+  description: Number of department and order month combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of department and order month combination rows. Computed from department sales (department and order month combination
+      grain).
+    synonyms:
+    - how many department sales
+    - count of department sales
+- name: total_lines
+  type: sum
+  expression: '{mart_department_sales.lines}'
+  description: Total lines
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total lines. Computed from department sales (department and order month combination grain).
+    synonyms:
+    - sum of lines
+    - lines
+- name: total_units
+  type: sum
+  expression: '{mart_department_sales.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from department sales (department and order month combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_revenue
+  type: sum
+  expression: '{mart_department_sales.revenue}'
+  description: Total revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total revenue in US dollars. Computed from department sales (department and order month combination grain).
+    synonyms:
+    - sum of revenue
+    - revenue
+- name: average_revenue
+  type: avg
+  expression: '{mart_department_sales.revenue}'
+  description: Average revenue per department and order month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average revenue per department and order month combination in US dollars. Computed from department sales (department and order
+      month combination grain).
+    synonyms:
+    - mean revenue
+    - typical revenue
+- name: total_margin
+  type: sum
+  expression: '{mart_department_sales.margin}'
+  description: Total margin in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total margin in US dollars. Computed from department sales (department and order month combination grain).
+    synonyms:
+    - sum of margin
+    - margin
+- name: average_margin
+  type: avg
+  expression: '{mart_department_sales.margin}'
+  description: Average margin per department and order month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average margin per department and order month combination in US dollars. Computed from department sales (department and order
+      month combination grain).
+    synonyms:
+    - mean margin
+    - typical margin
+- name: total_orders
+  type: sum
+  expression: '{mart_department_sales.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from department sales (department and order month combination grain).
+    synonyms:
+    - sum of orders
+    - orders
+segments:
+- name: department_is_electronics
+  expression: '{mart_department_sales.department} = ''electronics'''
+  description: Only rows where department is electronics
+  ai_context:
+    synonyms:
+    - electronics department sales

@@ -1,0 +1,202 @@
+kind: semantic
+name: dim_store
+depends_on: retail_gold.dim_store
+owner: akshaychametmdcio
+description: 'Conformed store dimension: one row per store, used to slice every fact. One row per store.'
+tags:
+- gold
+- store_operations
+terms:
+- glossary.store_operations
+ai_context:
+  instructions: 'Conformed store dimension: one row per store, used to slice every fact. This is the conformed dimensions and facts to report
+    from in the store operations domain; grain: store_id. Refer to members as dim_store.<member>. Use this for business questions.'
+  synonyms:
+  - dim store
+  - store
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim store rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_store.record_count)
+
+      FROM dim_store;
+
+      '
+  - description: total floor area sqft by store region
+    format: sql
+    query: "SELECT\n  dim_store.store_region,\n  MEASURE(dim_store.total_floor_area_sqft)\nFROM dim_store\nGROUP BY 1;\n"
+  - description: total floor area sqft by store region (REST API)
+    format: rest
+    query: '{"measures": ["dim_store.total_floor_area_sqft"], "dimensions": ["dim_store.store_region"]}
+
+      '
+dimensions:
+- name: store_id
+  description: Unique identifier of the store
+  tags:
+  - store_operations
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - store id
+    - store key
+- name: store_name
+  description: Display name of the store
+  tags:
+  - store_operations
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store name
+- name: store_region
+  description: 'Sales region of the store. One of: north, south, east, west, central'
+  tags:
+  - store_operations
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store region
+- name: store_format
+  description: 'Store format. One of: flagship, standard, express, outlet'
+  tags:
+  - store_operations
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store format
+- name: floor_area_sqft
+  description: Selling floor area in square feet
+  tags:
+  - store_operations
+  - qty
+  ai_context:
+    synonyms:
+    - floor area sqft
+- name: store_opened_date
+  description: Date the store opened
+  tags:
+  - store_operations
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - store opened date
+- name: is_franchise
+  description: True when run by a franchisee
+  tags:
+  - store_operations
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is franchise
+- name: store_opened_month
+  description: First day of the month of store opened date
+  tags:
+  - store_operations
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - store opened month
+- name: store_opened_weekday
+  description: Day of week of store opened date
+  tags:
+  - store_operations
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store opened weekday
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_store.store_id}'
+  description: Number of store rows
+  tags:
+  - count
+  - store_operations
+  ai_context:
+    instructions: Number of store rows. Computed from dim store (store grain).
+    synonyms:
+    - how many dim store
+    - count of dim store
+- name: total_floor_area_sqft
+  type: sum
+  expression: '{dim_store.floor_area_sqft}'
+  description: Total floor area sqft
+  tags:
+  - volume
+  - store_operations
+  ai_context:
+    instructions: Total floor area sqft. Computed from dim store (store grain).
+    synonyms:
+    - sum of floor area sqft
+    - floor area sqft
+- name: franchise_count
+  type: number
+  expression: SUM(CASE WHEN {dim_store.is_franchise} THEN 1 ELSE 0 END)
+  description: Number of store rows where is franchise is true
+  tags:
+  - count
+  - store_operations
+  ai_context:
+    instructions: Number of store rows where is franchise is true. Computed from dim store (store grain).
+    synonyms:
+    - how many franchise
+- name: franchise_share
+  type: number
+  expression: AVG(CASE WHEN {dim_store.is_franchise} THEN 1.0 ELSE 0.0 END)
+  description: Share of store rows where is franchise is true, from 0 to 1
+  tags:
+  - ratio
+  - store_operations
+  ai_context:
+    instructions: Share of store rows where is franchise is true, from 0 to 1. Computed from dim store (store grain).
+    synonyms:
+    - franchise rate
+    - percentage franchise
+segments:
+- name: franchise_only
+  expression: '{dim_store.is_franchise} = TRUE'
+  description: Only rows where is franchise is true
+  ai_context:
+    synonyms:
+    - only franchise
+- name: store_region_is_north
+  expression: '{dim_store.store_region} = ''north'''
+  description: Only rows where store region is north
+  ai_context:
+    synonyms:
+    - north dim store
+- name: store_format_is_flagship
+  expression: '{dim_store.store_format} = ''flagship'''
+  description: Only rows where store format is flagship
+  ai_context:
+    synonyms:
+    - flagship dim store

@@ -1,0 +1,27 @@
+kind: dq
+name: raw_stores_dq
+depends_on: retail_bronze.stores
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_stores_has_rows
+    dimension: completeness
+    description: retail_bronze.stores is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: store_id
+  meta:
+    name: raw_stores_store_id_not_null
+    dimension: completeness
+    description: store_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: store_id
+  meta:
+    name: raw_stores_store_id_unique
+    dimension: uniqueness
+    description: store_id is the grain
+profiles:
+- store_region
+- store_format
+- floor_area_sqft

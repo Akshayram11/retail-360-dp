@@ -1,0 +1,26 @@
+kind: metric
+name: fct_web_sessions_volume_by_month
+measure: fct_web_sessions.record_count
+ts: fct_web_sessions.session_month
+granularity: month
+description: Number of web session rows, month by month, for fct web sessions.
+owner: akshaychametmdcio
+dimensions:
+- name: device_type
+  ref: fct_web_sessions.device_type
+- name: traffic_source
+  ref: fct_web_sessions.traffic_source
+- name: customer_region
+  ref: fct_web_sessions.customer_region
+tags:
+- marketing
+- trend
+terms:
+- glossary.marketing
+ai_context:
+  instructions: Monthly trend of record count from fct_web_sessions.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

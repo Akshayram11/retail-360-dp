@@ -1,0 +1,212 @@
+kind: semantic
+name: mart_brand_sales
+depends_on: retail_mart.brand_sales
+owner: akshaychametmdcio
+description: Monthly sales and margin by brand. One row per brand and order month combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Monthly sales and margin by brand. This is pre-summarised figures in the sales domain; grain: brand_id, order_month. Refer to
+    members as mart_brand_sales.<member>. Use this for business questions.'
+  synonyms:
+  - brand sales
+  - brand and order month combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many brand sales rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_brand_sales.record_count)
+
+      FROM mart_brand_sales;
+
+      '
+dimensions:
+- name: brand_id
+  description: Brand of the product
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: order_month
+  description: First day of the month of order date
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order month
+- name: lines
+  description: Number of order lines
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - lines
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: revenue
+  description: Line revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - revenue
+- name: margin
+  description: Line margin, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - margin
+- name: orders
+  description: Distinct orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_brand_sales.brand_id}'
+  description: Number of brand and order month combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of brand and order month combination rows. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - how many brand sales
+    - count of brand sales
+- name: distinct_brands
+  type: count_distinct
+  expression: '{mart_brand_sales.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - unique brand
+    - number of brands
+- name: total_lines
+  type: sum
+  expression: '{mart_brand_sales.lines}'
+  description: Total lines
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total lines. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - sum of lines
+    - lines
+- name: total_units
+  type: sum
+  expression: '{mart_brand_sales.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_revenue
+  type: sum
+  expression: '{mart_brand_sales.revenue}'
+  description: Total revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total revenue in US dollars. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - sum of revenue
+    - revenue
+- name: average_revenue
+  type: avg
+  expression: '{mart_brand_sales.revenue}'
+  description: Average revenue per brand and order month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average revenue per brand and order month combination in US dollars. Computed from brand sales (brand and order month combination
+      grain).
+    synonyms:
+    - mean revenue
+    - typical revenue
+- name: total_margin
+  type: sum
+  expression: '{mart_brand_sales.margin}'
+  description: Total margin in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total margin in US dollars. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - sum of margin
+    - margin
+- name: average_margin
+  type: avg
+  expression: '{mart_brand_sales.margin}'
+  description: Average margin per brand and order month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average margin per brand and order month combination in US dollars. Computed from brand sales (brand and order month combination
+      grain).
+    synonyms:
+    - mean margin
+    - typical margin
+- name: total_orders
+  type: sum
+  expression: '{mart_brand_sales.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from brand sales (brand and order month combination grain).
+    synonyms:
+    - sum of orders
+    - orders

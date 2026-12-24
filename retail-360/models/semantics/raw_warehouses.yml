@@ -1,0 +1,161 @@
+kind: semantic
+name: raw_warehouses
+depends_on: retail_bronze.warehouses
+owner: akshaychametmdcio
+description: Raw warehouse records as loaded from the source system. Distribution centres that hold stock. One row per warehouse.
+tags:
+- bronze
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Raw warehouse records as loaded from the source system. Distribution centres that hold stock. This is raw source data in the
+    supply chain domain; grain: warehouse_id. Refer to members as raw_warehouses.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - warehouses
+  - warehouse
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many warehouses rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_warehouses.record_count)
+
+      FROM raw_warehouses;
+
+      '
+  - description: total capacity units by warehouse region
+    format: sql
+    query: "SELECT\n  raw_warehouses.warehouse_region,\n  MEASURE(raw_warehouses.total_capacity_units)\nFROM raw_warehouses\nGROUP BY 1;\n"
+  - description: total capacity units by warehouse region (REST API)
+    format: rest
+    query: '{"measures": ["raw_warehouses.total_capacity_units"], "dimensions": ["raw_warehouses.warehouse_region"]}
+
+      '
+dimensions:
+- name: warehouse_id
+  description: Unique identifier of the warehouse
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: warehouse_name
+  description: Display name of the warehouse
+  tags:
+  - supply_chain
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse name
+- name: warehouse_region
+  description: 'Sales region served. One of: north, south, east, west, central'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse region
+- name: capacity_units
+  description: Storage capacity in units
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - capacity units
+- name: is_automated
+  description: True when picking is automated
+  tags:
+  - supply_chain
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is automated
+- name: opened_date
+  description: Date the warehouse opened
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened date
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_warehouses.warehouse_id}'
+  description: Number of warehouse rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of warehouse rows. Computed from warehouses (warehouse grain).
+    synonyms:
+    - how many warehouses
+    - count of warehouses
+- name: total_capacity_units
+  type: sum
+  expression: '{raw_warehouses.capacity_units}'
+  description: Total capacity units
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total capacity units. Computed from warehouses (warehouse grain).
+    synonyms:
+    - sum of capacity units
+    - capacity units
+- name: automated_count
+  type: number
+  expression: SUM(CASE WHEN {raw_warehouses.is_automated} THEN 1 ELSE 0 END)
+  description: Number of warehouse rows where is automated is true
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of warehouse rows where is automated is true. Computed from warehouses (warehouse grain).
+    synonyms:
+    - how many automated
+- name: automated_share
+  type: number
+  expression: AVG(CASE WHEN {raw_warehouses.is_automated} THEN 1.0 ELSE 0.0 END)
+  description: Share of warehouse rows where is automated is true, from 0 to 1
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Share of warehouse rows where is automated is true, from 0 to 1. Computed from warehouses (warehouse grain).
+    synonyms:
+    - automated rate
+    - percentage automated
+segments:
+- name: automated_only
+  expression: '{raw_warehouses.is_automated} = TRUE'
+  description: Only rows where is automated is true
+  ai_context:
+    synonyms:
+    - only automated
+- name: warehouse_region_is_north
+  expression: '{raw_warehouses.warehouse_region} = ''north'''
+  description: Only rows where warehouse region is north
+  ai_context:
+    synonyms:
+    - north warehouses

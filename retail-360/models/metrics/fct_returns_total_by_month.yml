@@ -1,0 +1,26 @@
+kind: metric
+name: fct_returns_total_by_month
+measure: fct_returns.total_returned_quantity
+ts: fct_returns.return_month
+granularity: month
+description: Total returned quantity, month by month, for fct returns.
+owner: akshaychametmdcio
+dimensions:
+- name: return_condition
+  ref: fct_returns.return_condition
+- name: restocking_cost_band
+  ref: fct_returns.restocking_cost_band
+- name: warehouse_region
+  ref: fct_returns.warehouse_region
+tags:
+- customer_service
+- trend
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: Monthly trend of total returned quantity from fct_returns.
+  synonyms:
+  - monthly total returned quantity
+  - total returned quantity trend
+  caveats:
+  - All data is synthetic.

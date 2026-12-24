@@ -1,0 +1,230 @@
+kind: semantic
+name: raw_returns
+depends_on: retail_bronze.returns
+owner: akshaychametmdcio
+description: Raw return records as loaded from the source system. Products sent back by customers. One row per return.
+tags:
+- bronze
+- customer_service
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: 'Raw return records as loaded from the source system. Products sent back by customers. This is raw source data in the customer
+    service domain; grain: return_id. Refer to members as raw_returns.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - returns
+  - return
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many returns rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_returns.record_count)
+
+      FROM raw_returns;
+
+      '
+  - description: total returned quantity by return condition
+    format: sql
+    query: "SELECT\n  raw_returns.return_condition,\n  MEASURE(raw_returns.total_returned_quantity)\nFROM raw_returns\nGROUP BY 1;\n"
+  - description: total returned quantity by return condition (REST API)
+    format: rest
+    query: '{"measures": ["raw_returns.total_returned_quantity"], "dimensions": ["raw_returns.return_condition"]}
+
+      '
+dimensions:
+- name: return_id
+  description: Unique identifier of the return
+  tags:
+  - customer_service
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - return id
+    - return key
+- name: order_item_id
+  description: Order line returned
+  tags:
+  - customer_service
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order item id
+    - order item key
+- name: warehouse_id
+  description: Warehouse that received it
+  tags:
+  - customer_service
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: return_date
+  description: Date the return was received
+  tags:
+  - customer_service
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - return date
+- name: return_condition
+  description: 'State of the returned item. One of: unopened, opened, damaged, defective'
+  tags:
+  - customer_service
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - return condition
+- name: returned_quantity
+  description: Units returned
+  tags:
+  - customer_service
+  - qty
+  ai_context:
+    synonyms:
+    - returned quantity
+- name: restocking_cost
+  description: Cost of handling the return, in US dollars
+  tags:
+  - customer_service
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - restocking cost
+- name: is_resellable
+  description: True when it can be sold again
+  tags:
+  - customer_service
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is resellable
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_returns.return_id}'
+  description: Number of return rows
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of return rows. Computed from returns (return grain).
+    synonyms:
+    - how many returns
+    - count of returns
+- name: distinct_order_items
+  type: count_distinct
+  expression: '{raw_returns.order_item_id}'
+  description: Number of different order item values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order item values. Computed from returns (return grain).
+    synonyms:
+    - unique order item
+    - number of order items
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{raw_returns.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from returns (return grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: total_returned_quantity
+  type: sum
+  expression: '{raw_returns.returned_quantity}'
+  description: Total returned quantity
+  tags:
+  - volume
+  - customer_service
+  ai_context:
+    instructions: Total returned quantity. Computed from returns (return grain).
+    synonyms:
+    - sum of returned quantity
+    - returned quantity
+- name: total_restocking_cost
+  type: sum
+  expression: '{raw_returns.restocking_cost}'
+  description: Total restocking cost in US dollars
+  tags:
+  - money
+  - customer_service
+  ai_context:
+    instructions: Total restocking cost in US dollars. Computed from returns (return grain).
+    synonyms:
+    - sum of restocking cost
+    - restocking cost
+- name: average_restocking_cost
+  type: avg
+  expression: '{raw_returns.restocking_cost}'
+  description: Average restocking cost per return in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average restocking cost per return in US dollars. Computed from returns (return grain).
+    synonyms:
+    - mean restocking cost
+    - typical restocking cost
+- name: resellable_count
+  type: number
+  expression: SUM(CASE WHEN {raw_returns.is_resellable} THEN 1 ELSE 0 END)
+  description: Number of return rows where is resellable is true
+  tags:
+  - count
+  - customer_service
+  ai_context:
+    instructions: Number of return rows where is resellable is true. Computed from returns (return grain).
+    synonyms:
+    - how many resellable
+- name: resellable_share
+  type: number
+  expression: AVG(CASE WHEN {raw_returns.is_resellable} THEN 1.0 ELSE 0.0 END)
+  description: Share of return rows where is resellable is true, from 0 to 1
+  tags:
+  - ratio
+  - customer_service
+  ai_context:
+    instructions: Share of return rows where is resellable is true, from 0 to 1. Computed from returns (return grain).
+    synonyms:
+    - resellable rate
+    - percentage resellable
+segments:
+- name: resellable_only
+  expression: '{raw_returns.is_resellable} = TRUE'
+  description: Only rows where is resellable is true
+  ai_context:
+    synonyms:
+    - only resellable
+- name: return_condition_is_unopened
+  expression: '{raw_returns.return_condition} = ''unopened'''
+  description: Only rows where return condition is unopened
+  ai_context:
+    synonyms:
+    - unopened returns

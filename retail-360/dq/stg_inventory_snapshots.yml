@@ -1,0 +1,27 @@
+kind: dq
+name: stg_inventory_snapshots_dq
+depends_on: retail_silver.inventory_snapshots
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_inventory_snapshots_has_rows
+    dimension: completeness
+    description: retail_silver.inventory_snapshots is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: snapshot_id
+  meta:
+    name: stg_inventory_snapshots_snapshot_id_not_null
+    dimension: completeness
+    description: snapshot_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: snapshot_id
+  meta:
+    name: stg_inventory_snapshots_snapshot_id_unique
+    dimension: uniqueness
+    description: snapshot_id is the grain
+profiles:
+- on_hand_quantity
+- reserved_quantity
+- reorder_point

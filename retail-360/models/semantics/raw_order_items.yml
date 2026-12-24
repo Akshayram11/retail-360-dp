@@ -1,0 +1,225 @@
+kind: semantic
+name: raw_order_items
+depends_on: retail_bronze.order_items
+owner: akshaychametmdcio
+description: 'Raw order line records as loaded from the source system. Lines of each order: one product and its quantity. One row per order line.'
+tags:
+- bronze
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Raw order line records as loaded from the source system. Lines of each order: one product and its quantity. This is raw source
+    data in the sales domain; grain: order_item_id. Refer to members as raw_order_items.<member>. Prefer the gold and mart models for business
+    questions.'
+  synonyms:
+  - order items
+  - order line
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many order items rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_order_items.record_count)
+
+      FROM raw_order_items;
+
+      '
+dimensions:
+- name: order_item_id
+  description: Unique identifier of the order line
+  tags:
+  - sales
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order item id
+    - order item key
+- name: order_id
+  description: Order the line belongs to
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: product_id
+  description: Product ordered
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: quantity
+  description: Units of the product ordered
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - quantity
+- name: unit_price
+  description: Selling price of one unit, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - unit price
+- name: line_discount
+  description: Discount on the line, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - line discount
+- name: is_promotional
+  description: True when sold on promotion
+  tags:
+  - sales
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is promotional
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_order_items.order_item_id}'
+  description: Number of order line rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order line rows. Computed from order items (order line grain).
+    synonyms:
+    - how many order items
+    - count of order items
+- name: distinct_orders
+  type: count_distinct
+  expression: '{raw_order_items.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from order items (order line grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: distinct_products
+  type: count_distinct
+  expression: '{raw_order_items.product_id}'
+  description: Number of different product values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different product values. Computed from order items (order line grain).
+    synonyms:
+    - unique product
+    - number of products
+- name: total_quantity
+  type: sum
+  expression: '{raw_order_items.quantity}'
+  description: Total quantity
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total quantity. Computed from order items (order line grain).
+    synonyms:
+    - sum of quantity
+    - quantity
+- name: total_unit_price
+  type: sum
+  expression: '{raw_order_items.unit_price}'
+  description: Total unit price in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total unit price in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - sum of unit price
+    - unit price
+- name: average_unit_price
+  type: avg
+  expression: '{raw_order_items.unit_price}'
+  description: Average unit price per order line in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit price per order line in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - mean unit price
+    - typical unit price
+- name: total_line_discount
+  type: sum
+  expression: '{raw_order_items.line_discount}'
+  description: Total line discount in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total line discount in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - sum of line discount
+    - line discount
+- name: average_line_discount
+  type: avg
+  expression: '{raw_order_items.line_discount}'
+  description: Average line discount per order line in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average line discount per order line in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - mean line discount
+    - typical line discount
+- name: promotional_count
+  type: number
+  expression: SUM(CASE WHEN {raw_order_items.is_promotional} THEN 1 ELSE 0 END)
+  description: Number of order line rows where is promotional is true
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order line rows where is promotional is true. Computed from order items (order line grain).
+    synonyms:
+    - how many promotional
+- name: promotional_share
+  type: number
+  expression: AVG(CASE WHEN {raw_order_items.is_promotional} THEN 1.0 ELSE 0.0 END)
+  description: Share of order line rows where is promotional is true, from 0 to 1
+  tags:
+  - ratio
+  - sales
+  ai_context:
+    instructions: Share of order line rows where is promotional is true, from 0 to 1. Computed from order items (order line grain).
+    synonyms:
+    - promotional rate
+    - percentage promotional
+segments:
+- name: promotional_only
+  expression: '{raw_order_items.is_promotional} = TRUE'
+  description: Only rows where is promotional is true
+  ai_context:
+    synonyms:
+    - only promotional

@@ -1,0 +1,394 @@
+kind: semantic
+name: stg_products
+depends_on: retail_silver.products
+owner: akshaychametmdcio
+description: Cleaned product records with calendar columns, value bands and related attributes. The product assortment. One row per product.
+tags:
+- silver
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Cleaned product records with calendar columns, value bands and related attributes. The product assortment. This is cleaned, joinable
+    data in the merchandising domain; grain: product_id. Refer to members as stg_products.<member>. Prefer the gold and mart models for business
+    questions.'
+  synonyms:
+  - products
+  - product
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many products rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_products.record_count)
+
+      FROM stg_products;
+
+      '
+  - description: total list price by launch weekday
+    format: sql
+    query: "SELECT\n  stg_products.launch_weekday,\n  MEASURE(stg_products.total_list_price)\nFROM stg_products\nGROUP BY 1;\n"
+  - description: total list price by launch weekday (REST API)
+    format: rest
+    query: '{"measures": ["stg_products.total_list_price"], "dimensions": ["stg_products.launch_weekday"]}
+
+      '
+dimensions:
+- name: product_id
+  description: Unique identifier of the product
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: product_name
+  description: Display name of the product
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - product name
+- name: category_id
+  description: Category of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: brand_id
+  description: Brand of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: supplier_id
+  description: Main supplier of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: list_price
+  description: Recommended selling price, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - list price
+- name: unit_cost
+  description: Cost to buy one unit, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - unit cost
+- name: weight_grams
+  description: Shipping weight in grams
+  tags:
+  - merchandising
+  - qty
+  ai_context:
+    synonyms:
+    - weight grams
+- name: launch_date
+  description: Date the product was first sold
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch date
+- name: is_discontinued
+  description: True when no longer replenished
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is discontinued
+- name: launch_month
+  description: First day of the month of launch date
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch month
+- name: launch_weekday
+  description: Day of week of launch date
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - launch weekday
+- name: list_price_band
+  description: 'Size band of list price: low under 50, medium under 500, high otherwise'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - list price band
+- name: category_name
+  description: Display name of the category (from the category)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - category name
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports (from the category)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: brand_name
+  description: Display name of the brand (from the brand)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand name
+- name: brand_tier
+  description: 'Positioning of the brand. One of: value, mid, premium, luxury (from the brand)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand tier
+- name: supplier_country
+  description: 'Country the supplier ships from. One of: US, IN, DE, CN, VN, MX (from the supplier)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier country
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_products.product_id}'
+  description: Number of product rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows. Computed from products (product grain).
+    synonyms:
+    - how many products
+    - count of products
+- name: distinct_categorys
+  type: count_distinct
+  expression: '{stg_products.category_id}'
+  description: Number of different category values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different category values. Computed from products (product grain).
+    synonyms:
+    - unique category
+    - number of categorys
+- name: distinct_brands
+  type: count_distinct
+  expression: '{stg_products.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from products (product grain).
+    synonyms:
+    - unique brand
+    - number of brands
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{stg_products.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from products (product grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: total_list_price
+  type: sum
+  expression: '{stg_products.list_price}'
+  description: Total list price in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total list price in US dollars. Computed from products (product grain).
+    synonyms:
+    - sum of list price
+    - list price
+- name: average_list_price
+  type: avg
+  expression: '{stg_products.list_price}'
+  description: Average list price per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average list price per product in US dollars. Computed from products (product grain).
+    synonyms:
+    - mean list price
+    - typical list price
+- name: total_unit_cost
+  type: sum
+  expression: '{stg_products.unit_cost}'
+  description: Total unit cost in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total unit cost in US dollars. Computed from products (product grain).
+    synonyms:
+    - sum of unit cost
+    - unit cost
+- name: average_unit_cost
+  type: avg
+  expression: '{stg_products.unit_cost}'
+  description: Average unit cost per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit cost per product in US dollars. Computed from products (product grain).
+    synonyms:
+    - mean unit cost
+    - typical unit cost
+- name: total_weight_grams
+  type: sum
+  expression: '{stg_products.weight_grams}'
+  description: Total weight grams
+  tags:
+  - volume
+  - merchandising
+  ai_context:
+    instructions: Total weight grams. Computed from products (product grain).
+    synonyms:
+    - sum of weight grams
+    - weight grams
+- name: discontinued_count
+  type: number
+  expression: SUM(CASE WHEN {stg_products.is_discontinued} THEN 1 ELSE 0 END)
+  description: Number of product rows where is discontinued is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is discontinued is true. Computed from products (product grain).
+    synonyms:
+    - how many discontinued
+- name: discontinued_share
+  type: number
+  expression: AVG(CASE WHEN {stg_products.is_discontinued} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is discontinued is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is discontinued is true, from 0 to 1. Computed from products (product grain).
+    synonyms:
+    - discontinued rate
+    - percentage discontinued
+segments:
+- name: discontinued_only
+  expression: '{stg_products.is_discontinued} = TRUE'
+  description: Only rows where is discontinued is true
+  ai_context:
+    synonyms:
+    - only discontinued
+- name: department_is_electronics
+  expression: '{stg_products.department} = ''electronics'''
+  description: Only rows where department is electronics
+  ai_context:
+    synonyms:
+    - electronics products
+- name: brand_tier_is_value
+  expression: '{stg_products.brand_tier} = ''value'''
+  description: Only rows where brand tier is value
+  ai_context:
+    synonyms:
+    - value products
+joins:
+- name: stg_categories
+  type: many_to_one
+  'on': category_id
+  ai_context:
+    instructions: Join to stg_categories for attributes of the category.
+- name: stg_brands
+  type: many_to_one
+  'on': brand_id
+  ai_context:
+    instructions: Join to stg_brands for attributes of the brand.
+- name: stg_suppliers
+  type: many_to_one
+  'on': supplier_id
+  ai_context:
+    instructions: Join to stg_suppliers for attributes of the supplier.

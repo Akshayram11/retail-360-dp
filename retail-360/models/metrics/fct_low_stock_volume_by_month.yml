@@ -1,0 +1,24 @@
+kind: metric
+name: fct_low_stock_volume_by_month
+measure: fct_low_stock.record_count
+ts: fct_low_stock.snapshot_month
+granularity: month
+description: Number of stock snapshot rows, month by month, for fct low stock.
+owner: akshaychametmdcio
+dimensions:
+- name: stock_value_band
+  ref: fct_low_stock.stock_value_band
+- name: warehouse_region
+  ref: fct_low_stock.warehouse_region
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of record count from fct_low_stock.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

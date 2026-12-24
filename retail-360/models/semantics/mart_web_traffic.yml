@@ -1,0 +1,182 @@
+kind: semantic
+name: mart_web_traffic
+depends_on: retail_mart.web_traffic
+owner: akshaychametmdcio
+description: Monthly visits by traffic source. One row per session month and traffic source combination.
+tags:
+- mart
+- marketing
+terms:
+- glossary.marketing
+ai_context:
+  instructions: 'Monthly visits by traffic source. This is pre-summarised figures in the marketing domain; grain: session_month, traffic_source.
+    Refer to members as mart_web_traffic.<member>. Use this for business questions.'
+  synonyms:
+  - web traffic
+  - session month and traffic source combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many web traffic rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_web_traffic.record_count)
+
+      FROM mart_web_traffic;
+
+      '
+  - description: total sessions by traffic source
+    format: sql
+    query: "SELECT\n  mart_web_traffic.traffic_source,\n  MEASURE(mart_web_traffic.total_sessions)\nFROM mart_web_traffic\nGROUP BY 1;\n"
+  - description: total sessions by traffic source (REST API)
+    format: rest
+    query: '{"measures": ["mart_web_traffic.total_sessions"], "dimensions": ["mart_web_traffic.traffic_source"]}
+
+      '
+dimensions:
+- name: session_month
+  description: First day of the month of session date
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - session month
+- name: traffic_source
+  description: 'Where the visit came from. One of: direct, search, social, email, referral, ads'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - traffic source
+- name: sessions
+  description: Number of visits
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - sessions
+- name: page_views
+  description: Pages viewed
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - page views
+- name: conversions
+  description: Visits that ended in an order
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - conversions
+- name: bounces
+  description: Single page visits
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - bounces
+- name: avg_duration_seconds
+  description: Average visit length in seconds
+  tags:
+  - marketing
+  - rate
+  ai_context:
+    synonyms:
+    - avg duration seconds
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_web_traffic.session_month}'
+  description: Number of session month and traffic source combination rows
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of session month and traffic source combination rows. Computed from web traffic (session month and traffic source combination
+      grain).
+    synonyms:
+    - how many web traffic
+    - count of web traffic
+- name: total_sessions
+  type: sum
+  expression: '{mart_web_traffic.sessions}'
+  description: Total sessions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total sessions. Computed from web traffic (session month and traffic source combination grain).
+    synonyms:
+    - sum of sessions
+    - sessions
+- name: total_page_views
+  type: sum
+  expression: '{mart_web_traffic.page_views}'
+  description: Total page views
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total page views. Computed from web traffic (session month and traffic source combination grain).
+    synonyms:
+    - sum of page views
+    - page views
+- name: total_conversions
+  type: sum
+  expression: '{mart_web_traffic.conversions}'
+  description: Total conversions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total conversions. Computed from web traffic (session month and traffic source combination grain).
+    synonyms:
+    - sum of conversions
+    - conversions
+- name: total_bounces
+  type: sum
+  expression: '{mart_web_traffic.bounces}'
+  description: Total bounces
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total bounces. Computed from web traffic (session month and traffic source combination grain).
+    synonyms:
+    - sum of bounces
+    - bounces
+- name: average_avg_duration_seconds
+  type: avg
+  expression: '{mart_web_traffic.avg_duration_seconds}'
+  description: Average avg duration seconds
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Average avg duration seconds. Computed from web traffic (session month and traffic source combination grain).
+    synonyms:
+    - mean avg duration seconds
+segments:
+- name: traffic_source_is_direct
+  expression: '{mart_web_traffic.traffic_source} = ''direct'''
+  description: Only rows where traffic source is direct
+  ai_context:
+    synonyms:
+    - direct web traffic

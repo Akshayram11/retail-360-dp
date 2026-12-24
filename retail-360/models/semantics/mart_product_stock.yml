@@ -1,0 +1,146 @@
+kind: semantic
+name: mart_product_stock
+depends_on: retail_mart.product_stock
+owner: akshaychametmdcio
+description: Stock position of each product. One row per product combination.
+tags:
+- mart
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Stock position of each product. This is pre-summarised figures in the supply chain domain; grain: product_id. Refer to members
+    as mart_product_stock.<member>. Use this for business questions.'
+  synonyms:
+  - product stock
+  - product combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many product stock rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_product_stock.record_count)
+
+      FROM mart_product_stock;
+
+      '
+dimensions:
+- name: product_id
+  description: Product counted
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: counts
+  description: Number of stock counts
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - counts
+- name: available_units
+  description: Units available
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - available units
+- name: stock_value
+  description: Value of stock at cost, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - stock value
+- name: below_reorder
+  description: Counts below the reorder point
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - below reorder
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_product_stock.product_id}'
+  description: Number of product combination rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of product combination rows. Computed from product stock (product combination grain).
+    synonyms:
+    - how many product stock
+    - count of product stock
+- name: total_counts
+  type: sum
+  expression: '{mart_product_stock.counts}'
+  description: Total counts
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total counts. Computed from product stock (product combination grain).
+    synonyms:
+    - sum of counts
+    - counts
+- name: total_available_units
+  type: sum
+  expression: '{mart_product_stock.available_units}'
+  description: Total available units
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total available units. Computed from product stock (product combination grain).
+    synonyms:
+    - sum of available units
+    - available units
+- name: total_stock_value
+  type: sum
+  expression: '{mart_product_stock.stock_value}'
+  description: Total stock value in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total stock value in US dollars. Computed from product stock (product combination grain).
+    synonyms:
+    - sum of stock value
+    - stock value
+- name: average_stock_value
+  type: avg
+  expression: '{mart_product_stock.stock_value}'
+  description: Average stock value per product combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average stock value per product combination in US dollars. Computed from product stock (product combination grain).
+    synonyms:
+    - mean stock value
+    - typical stock value
+- name: total_below_reorder
+  type: sum
+  expression: '{mart_product_stock.below_reorder}'
+  description: Total below reorder
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total below reorder. Computed from product stock (product combination grain).
+    synonyms:
+    - sum of below reorder
+    - below reorder

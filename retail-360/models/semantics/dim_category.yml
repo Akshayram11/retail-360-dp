@@ -1,0 +1,137 @@
+kind: semantic
+name: dim_category
+depends_on: retail_gold.dim_category
+owner: akshaychametmdcio
+description: 'Conformed category dimension: one row per category, used to slice every fact. One row per category.'
+tags:
+- gold
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Conformed category dimension: one row per category, used to slice every fact. This is the conformed dimensions and facts to report
+    from in the merchandising domain; grain: category_id. Refer to members as dim_category.<member>. Use this for business questions.'
+  synonyms:
+  - dim category
+  - category
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim category rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_category.record_count)
+
+      FROM dim_category;
+
+      '
+dimensions:
+- name: category_id
+  description: Unique identifier of the category
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: category_name
+  description: Display name of the category
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - category name
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: target_margin_pct
+  description: Gross margin the category is planned to earn, in percent
+  tags:
+  - merchandising
+  - rate
+  ai_context:
+    synonyms:
+    - target margin pct
+- name: is_seasonal
+  description: True when demand is seasonal
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is seasonal
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_category.category_id}'
+  description: Number of category rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of category rows. Computed from dim category (category grain).
+    synonyms:
+    - how many dim category
+    - count of dim category
+- name: average_target_margin_pct
+  type: avg
+  expression: '{dim_category.target_margin_pct}'
+  description: Average target margin pct
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Average target margin pct. Computed from dim category (category grain).
+    synonyms:
+    - mean target margin pct
+- name: seasonal_count
+  type: number
+  expression: SUM(CASE WHEN {dim_category.is_seasonal} THEN 1 ELSE 0 END)
+  description: Number of category rows where is seasonal is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of category rows where is seasonal is true. Computed from dim category (category grain).
+    synonyms:
+    - how many seasonal
+- name: seasonal_share
+  type: number
+  expression: AVG(CASE WHEN {dim_category.is_seasonal} THEN 1.0 ELSE 0.0 END)
+  description: Share of category rows where is seasonal is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of category rows where is seasonal is true, from 0 to 1. Computed from dim category (category grain).
+    synonyms:
+    - seasonal rate
+    - percentage seasonal
+segments:
+- name: seasonal_only
+  expression: '{dim_category.is_seasonal} = TRUE'
+  description: Only rows where is seasonal is true
+  ai_context:
+    synonyms:
+    - only seasonal
+- name: department_is_electronics
+  expression: '{dim_category.department} = ''electronics'''
+  description: Only rows where department is electronics
+  ai_context:
+    synonyms:
+    - electronics dim category

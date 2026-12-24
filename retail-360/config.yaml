@@ -1,0 +1,242 @@
+name: retail-360
+display_name: Retail 360
+description: 'Retail 360: a synthetic omnichannel retailer covering sales, merchandising, customers, supply chain, stores, marketing, finance,
+  customer service and people. Four layers (raw, staging, core dimensions and facts, marts): 100 models, 100 semantic models, 1117 dimensions,
+  861 measures, 90 joins, 209 segments, 50 metrics and 300 quality checks. All money is in US dollars.'
+version: 1.0.0
+discoverable: true
+alignment: source_aligned
+domain: retail
+tags:
+- retail
+- sales
+- supply-chain
+- customer
+- marketing
+- finance
+- synthetic
+terms:
+- glossary.customer
+- glossary.revenue
+- glossary.customer_service
+- glossary.finance
+- glossary.marketing
+- glossary.merchandising
+- glossary.people
+- glossary.sales
+- glossary.store_operations
+- glossary.supply_chain
+status: Active
+usage_path: ./usage.yaml
+ignore_patterns:
+- '*-deploy.yaml'
+model_defaults:
+  dialect: postgres
+  start: '2025-01-01'
+  cron: '@daily'
+gateways:
+  default:
+    connection:
+      type: depot
+      address: dataos://analyticspg
+  local:
+    connection:
+      type: postgres
+      host: 127.0.0.1
+      port: '{{ env_var("RETAIL_PG_PORT", "55433") }}'
+      user: postgres
+      password: '{{ env_var("RETAIL_PG_PASSWORD", "postgres") }}'
+      database: retail_dev
+users:
+- username: akshaychametmdcio
+  email: akshaychametmdcio
+  type: OWNER
+notification_targets:
+- type: console
+  notify_on:
+  - apply_end
+  - apply_failure
+physical_schema_mapping:
+  ^retail_.*$: retail_physical
+before_all:
+- CREATE SCHEMA IF NOT EXISTS retail_src;
+- "CREATE TABLE IF NOT EXISTS retail_src.categories (\n  category_id INTEGER PRIMARY KEY,\n  category_name TEXT,\n  department TEXT,\n  target_margin_pct\
+  \ NUMERIC(6, 2),\n  is_seasonal BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.brands (\n  brand_id INTEGER PRIMARY KEY,\n  brand_name TEXT,\n  brand_tier TEXT,\n  origin_country TEXT,\n\
+  \  is_private_label BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.suppliers (\n  supplier_id INTEGER PRIMARY KEY,\n  supplier_name TEXT,\n  supplier_country TEXT,\n  payment_terms\
+  \ TEXT,\n  quality_score NUMERIC(6, 2),\n  lead_time_days INTEGER,\n  is_preferred BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.warehouses (\n  warehouse_id INTEGER PRIMARY KEY,\n  warehouse_name TEXT,\n  warehouse_region TEXT,\n\
+  \  capacity_units INTEGER,\n  is_automated BOOLEAN,\n  opened_date TIMESTAMP\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.stores (\n  store_id INTEGER PRIMARY KEY,\n  store_name TEXT,\n  store_region TEXT,\n  store_format TEXT,\n\
+  \  floor_area_sqft INTEGER,\n  store_opened_date TIMESTAMP,\n  is_franchise BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.employees (\n  employee_id INTEGER PRIMARY KEY,\n  employee_name TEXT,\n  store_id INTEGER,\n  job_role\
+  \ TEXT,\n  hire_date TIMESTAMP,\n  monthly_salary NUMERIC(14, 2),\n  is_active_employee BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.customers (\n  customer_id INTEGER PRIMARY KEY,\n  customer_name TEXT,\n  customer_region TEXT,\n  loyalty_tier\
+  \ TEXT,\n  acquisition_channel TEXT,\n  signup_date TIMESTAMP,\n  age_years INTEGER,\n  is_marketing_opt_in BOOLEAN,\n  is_test_account BOOLEAN\n\
+  );"
+- "CREATE TABLE IF NOT EXISTS retail_src.addresses (\n  address_id INTEGER PRIMARY KEY,\n  customer_id INTEGER,\n  city TEXT,\n  address_type\
+  \ TEXT,\n  is_remote_area BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.products (\n  product_id INTEGER PRIMARY KEY,\n  product_name TEXT,\n  category_id INTEGER,\n  brand_id\
+  \ INTEGER,\n  supplier_id INTEGER,\n  list_price NUMERIC(14, 2),\n  unit_cost NUMERIC(14, 2),\n  weight_grams INTEGER,\n  launch_date TIMESTAMP,\n\
+  \  is_discontinued BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.campaigns (\n  campaign_id INTEGER PRIMARY KEY,\n  campaign_name TEXT,\n  campaign_channel TEXT,\n  objective\
+  \ TEXT,\n  start_date TIMESTAMP,\n  budget_amount NUMERIC(14, 2),\n  spend_amount NUMERIC(14, 2),\n  impressions INTEGER,\n  clicks INTEGER\n\
+  );"
+- "CREATE TABLE IF NOT EXISTS retail_src.orders (\n  order_id INTEGER PRIMARY KEY,\n  customer_id INTEGER,\n  store_id INTEGER,\n  campaign_id\
+  \ INTEGER,\n  order_date TIMESTAMP,\n  sales_channel TEXT,\n  order_status TEXT,\n  gross_amount NUMERIC(14, 2),\n  discount_amount NUMERIC(14,\
+  \ 2),\n  tax_amount NUMERIC(14, 2),\n  shipping_fee NUMERIC(14, 2),\n  item_count INTEGER,\n  is_gift BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.order_items (\n  order_item_id INTEGER PRIMARY KEY,\n  order_id INTEGER,\n  product_id INTEGER,\n  quantity\
+  \ INTEGER,\n  unit_price NUMERIC(14, 2),\n  line_discount NUMERIC(14, 2),\n  is_promotional BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.payments (\n  payment_id INTEGER PRIMARY KEY,\n  order_id INTEGER,\n  payment_date TIMESTAMP,\n  payment_method\
+  \ TEXT,\n  payment_status TEXT,\n  paid_amount NUMERIC(14, 2),\n  processing_fee NUMERIC(14, 2)\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.refunds (\n  refund_id INTEGER PRIMARY KEY,\n  order_id INTEGER,\n  refund_date TIMESTAMP,\n  refund_reason\
+  \ TEXT,\n  refund_amount NUMERIC(14, 2),\n  is_full_refund BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.shipments (\n  shipment_id INTEGER PRIMARY KEY,\n  order_id INTEGER,\n  warehouse_id INTEGER,\n  shipped_date\
+  \ TIMESTAMP,\n  carrier TEXT,\n  transit_days INTEGER,\n  shipping_cost NUMERIC(14, 2),\n  is_delayed BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.returns (\n  return_id INTEGER PRIMARY KEY,\n  order_item_id INTEGER,\n  warehouse_id INTEGER,\n  return_date\
+  \ TIMESTAMP,\n  return_condition TEXT,\n  returned_quantity INTEGER,\n  restocking_cost NUMERIC(14, 2),\n  is_resellable BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.inventory_snapshots (\n  snapshot_id INTEGER PRIMARY KEY,\n  product_id INTEGER,\n  warehouse_id INTEGER,\n\
+  \  snapshot_date TIMESTAMP,\n  on_hand_quantity INTEGER,\n  reserved_quantity INTEGER,\n  reorder_point INTEGER,\n  stock_value NUMERIC(14,\
+  \ 2)\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.purchase_orders (\n  purchase_order_id INTEGER PRIMARY KEY,\n  supplier_id INTEGER,\n  warehouse_id INTEGER,\n\
+  \  product_id INTEGER,\n  po_date TIMESTAMP,\n  po_status TEXT,\n  ordered_quantity INTEGER,\n  po_amount NUMERIC(14, 2),\n  days_to_receive\
+  \ INTEGER\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.web_sessions (\n  session_id INTEGER PRIMARY KEY,\n  customer_id INTEGER,\n  campaign_id INTEGER,\n \
+  \ session_date TIMESTAMP,\n  device_type TEXT,\n  traffic_source TEXT,\n  page_views INTEGER,\n  duration_seconds INTEGER,\n  is_converted BOOLEAN,\n\
+  \  is_bounce BOOLEAN\n);"
+- "CREATE TABLE IF NOT EXISTS retail_src.support_tickets (\n  ticket_id INTEGER PRIMARY KEY,\n  customer_id INTEGER,\n  employee_id INTEGER,\n\
+  \  opened_on TIMESTAMP,\n  ticket_category TEXT,\n  priority TEXT,\n  ticket_status TEXT,\n  resolution_hours INTEGER,\n  satisfaction_score\
+  \ NUMERIC(6, 2),\n  is_escalated BOOLEAN\n);"
+- "INSERT INTO retail_src.categories (category_id, category_name, department, target_margin_pct, is_seasonal)\nSELECT\n  g.n,\n  'Category ' ||\
+  \ g.n,\n  (ARRAY['electronics', 'home', 'apparel', 'grocery', 'beauty', 'sports'])[1 + ((hashtext('department' || g.n)::bigint & 2147483647)\
+  \ % 6)::int],\n  round((800 + ((hashtext('target_margin_pct' || g.n)::bigint & 2147483647) % 4700)::int) / 100.0, 2),\n  ((hashtext('is_seasonal'\
+  \ || g.n)::bigint & 2147483647) % 100)::int < 25\nFROM generate_series(1, 40) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.categories);"
+- "INSERT INTO retail_src.brands (brand_id, brand_name, brand_tier, origin_country, is_private_label)\nSELECT\n  g.n,\n  'Brand ' || g.n,\n  (ARRAY['value',\
+  \ 'mid', 'premium', 'luxury'])[1 + ((hashtext('brand_tier' || g.n)::bigint & 2147483647) % 4)::int],\n  (ARRAY['US', 'IN', 'DE', 'CN', 'JP',\
+  \ 'GB'])[1 + ((hashtext('origin_country' || g.n)::bigint & 2147483647) % 6)::int],\n  ((hashtext('is_private_label' || g.n)::bigint & 2147483647)\
+  \ % 100)::int < 12\nFROM generate_series(1, 200) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.brands);"
+- "INSERT INTO retail_src.suppliers (supplier_id, supplier_name, supplier_country, payment_terms, quality_score, lead_time_days, is_preferred)\n\
+  SELECT\n  g.n,\n  'Supplier ' || g.n,\n  (ARRAY['US', 'IN', 'DE', 'CN', 'VN', 'MX'])[1 + ((hashtext('supplier_country' || g.n)::bigint & 2147483647)\
+  \ % 6)::int],\n  (ARRAY['net_15', 'net_30', 'net_45', 'net_60'])[1 + ((hashtext('payment_terms' || g.n)::bigint & 2147483647) % 4)::int],\n\
+  \  round((200 + ((hashtext('quality_score' || g.n)::bigint & 2147483647) % 300)::int) / 100.0, 2),\n  3 + ((hashtext('lead_time_days' || g.n)::bigint\
+  \ & 2147483647) % 43)::int,\n  ((hashtext('is_preferred' || g.n)::bigint & 2147483647) % 100)::int < 30\nFROM generate_series(1, 300) AS g(n)\n\
+  WHERE NOT EXISTS (SELECT 1 FROM retail_src.suppliers);"
+- "INSERT INTO retail_src.warehouses (warehouse_id, warehouse_name, warehouse_region, capacity_units, is_automated, opened_date)\nSELECT\n  g.n,\n\
+  \  'Warehouse ' || g.n,\n  (ARRAY['north', 'south', 'east', 'west', 'central'])[1 + ((hashtext('warehouse_region' || g.n)::bigint & 2147483647)\
+  \ % 5)::int],\n  20000 + ((hashtext('capacity_units' || g.n)::bigint & 2147483647) % 180001)::int,\n  ((hashtext('is_automated' || g.n)::bigint\
+  \ & 2147483647) % 100)::int < 40,\n  DATE '2015-01-01' + ((hashtext('opened_date' || g.n)::bigint & 2147483647) % 3000)::int\nFROM generate_series(1,\
+  \ 25) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.warehouses);"
+- "INSERT INTO retail_src.stores (store_id, store_name, store_region, store_format, floor_area_sqft, store_opened_date, is_franchise)\nSELECT\n\
+  \  g.n,\n  'Store ' || g.n,\n  (ARRAY['north', 'south', 'east', 'west', 'central'])[1 + ((hashtext('store_region' || g.n)::bigint & 2147483647)\
+  \ % 5)::int],\n  (ARRAY['flagship', 'standard', 'express', 'outlet'])[1 + ((hashtext('store_format' || g.n)::bigint & 2147483647) % 4)::int],\n\
+  \  1500 + ((hashtext('floor_area_sqft' || g.n)::bigint & 2147483647) % 58501)::int,\n  DATE '2012-01-01' + ((hashtext('store_opened_date' ||\
+  \ g.n)::bigint & 2147483647) % 4200)::int,\n  ((hashtext('is_franchise' || g.n)::bigint & 2147483647) % 100)::int < 20\nFROM generate_series(1,\
+  \ 150) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.stores);"
+- "INSERT INTO retail_src.employees (employee_id, employee_name, store_id, job_role, hire_date, monthly_salary, is_active_employee)\nSELECT\n\
+  \  g.n,\n  'Employee ' || g.n,\n  1 + ((hashtext('store_id' || g.n)::bigint & 2147483647) % 150)::int,\n  (ARRAY['associate', 'cashier', 'supervisor',\
+  \ 'manager', 'support_agent'])[1 + ((hashtext('job_role' || g.n)::bigint & 2147483647) % 5)::int],\n  DATE '2016-01-01' + ((hashtext('hire_date'\
+  \ || g.n)::bigint & 2147483647) % 3600)::int,\n  round((220000 + ((hashtext('monthly_salary' || g.n)::bigint & 2147483647) % 680000)::int) /\
+  \ 100.0, 2),\n  ((hashtext('is_active_employee' || g.n)::bigint & 2147483647) % 100)::int < 88\nFROM generate_series(1, 2000) AS g(n)\nWHERE\
+  \ NOT EXISTS (SELECT 1 FROM retail_src.employees);"
+- "INSERT INTO retail_src.customers (customer_id, customer_name, customer_region, loyalty_tier, acquisition_channel, signup_date, age_years, is_marketing_opt_in,\
+  \ is_test_account)\nSELECT\n  g.n,\n  'Customer ' || g.n,\n  (ARRAY['north', 'south', 'east', 'west', 'central'])[1 + ((hashtext('customer_region'\
+  \ || g.n)::bigint & 2147483647) % 5)::int],\n  (ARRAY['bronze', 'silver', 'gold', 'platinum'])[1 + ((hashtext('loyalty_tier' || g.n)::bigint\
+  \ & 2147483647) % 4)::int],\n  (ARRAY['organic', 'paid_search', 'social', 'referral', 'store', 'email'])[1 + ((hashtext('acquisition_channel'\
+  \ || g.n)::bigint & 2147483647) % 6)::int],\n  DATE '2025-01-01' + ((hashtext('signup_date' || g.n)::bigint & 2147483647) % 710)::int,\n  18\
+  \ + ((hashtext('age_years' || g.n)::bigint & 2147483647) % 63)::int,\n  ((hashtext('is_marketing_opt_in' || g.n)::bigint & 2147483647) % 100)::int\
+  \ < 64,\n  ((hashtext('is_test_account' || g.n)::bigint & 2147483647) % 100)::int < 2\nFROM generate_series(1, 50000) AS g(n)\nWHERE NOT EXISTS\
+  \ (SELECT 1 FROM retail_src.customers);"
+- "INSERT INTO retail_src.addresses (address_id, customer_id, city, address_type, is_remote_area)\nSELECT\n  g.n,\n  g.n,\n  (ARRAY['Austin',\
+  \ 'Pune', 'Berlin', 'London', 'Toronto', 'Sydney', 'Tokyo', 'Madrid'])[1 + ((hashtext('city' || g.n)::bigint & 2147483647) % 8)::int],\n  (ARRAY['home',\
+  \ 'office', 'pickup_point'])[1 + ((hashtext('address_type' || g.n)::bigint & 2147483647) % 3)::int],\n  ((hashtext('is_remote_area' || g.n)::bigint\
+  \ & 2147483647) % 100)::int < 9\nFROM generate_series(1, 50000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.addresses);"
+- "INSERT INTO retail_src.products (product_id, product_name, category_id, brand_id, supplier_id, list_price, unit_cost, weight_grams, launch_date,\
+  \ is_discontinued)\nSELECT\n  g.n,\n  'Product ' || g.n,\n  1 + ((hashtext('category_id' || g.n)::bigint & 2147483647) % 40)::int,\n  1 + ((hashtext('brand_id'\
+  \ || g.n)::bigint & 2147483647) % 200)::int,\n  1 + ((hashtext('supplier_id' || g.n)::bigint & 2147483647) % 300)::int,\n  round((300 + ((hashtext('list_price'\
+  \ || g.n)::bigint & 2147483647) % 89700)::int) / 100.0, 2),\n  round((100 + ((hashtext('unit_cost' || g.n)::bigint & 2147483647) % 39900)::int)\
+  \ / 100.0, 2),\n  50 + ((hashtext('weight_grams' || g.n)::bigint & 2147483647) % 19951)::int,\n  DATE '2022-01-01' + ((hashtext('launch_date'\
+  \ || g.n)::bigint & 2147483647) % 1400)::int,\n  ((hashtext('is_discontinued' || g.n)::bigint & 2147483647) % 100)::int < 7\nFROM generate_series(1,\
+  \ 5000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.products);"
+- "INSERT INTO retail_src.campaigns (campaign_id, campaign_name, campaign_channel, objective, start_date, budget_amount, spend_amount, impressions,\
+  \ clicks)\nSELECT\n  g.n,\n  'Campaign ' || g.n,\n  (ARRAY['search', 'social', 'email', 'display', 'affiliate', 'tv'])[1 + ((hashtext('campaign_channel'\
+  \ || g.n)::bigint & 2147483647) % 6)::int],\n  (ARRAY['acquisition', 'retention', 'clearance', 'awareness'])[1 + ((hashtext('objective' || g.n)::bigint\
+  \ & 2147483647) % 4)::int],\n  DATE '2025-01-01' + ((hashtext('start_date' || g.n)::bigint & 2147483647) % 710)::int,\n  round((100000 + ((hashtext('budget_amount'\
+  \ || g.n)::bigint & 2147483647) % 8900000)::int) / 100.0, 2),\n  round((80000 + ((hashtext('spend_amount' || g.n)::bigint & 2147483647) % 9420000)::int)\
+  \ / 100.0, 2),\n  10000 + ((hashtext('impressions' || g.n)::bigint & 2147483647) % 1990001)::int,\n  100 + ((hashtext('clicks' || g.n)::bigint\
+  \ & 2147483647) % 59901)::int\nFROM generate_series(1, 500) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.campaigns);"
+- "INSERT INTO retail_src.orders (order_id, customer_id, store_id, campaign_id, order_date, sales_channel, order_status, gross_amount, discount_amount,\
+  \ tax_amount, shipping_fee, item_count, is_gift)\nSELECT\n  g.n,\n  1 + ((hashtext('customer_id' || g.n)::bigint & 2147483647) % 50000)::int,\n\
+  \  1 + ((hashtext('store_id' || g.n)::bigint & 2147483647) % 150)::int,\n  1 + ((hashtext('campaign_id' || g.n)::bigint & 2147483647) % 500)::int,\n\
+  \  DATE '2025-01-01' + ((hashtext('order_date' || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['web', 'mobile_app', 'store', 'marketplace',\
+  \ 'phone'])[1 + ((hashtext('sales_channel' || g.n)::bigint & 2147483647) % 5)::int],\n  (ARRAY['completed', 'completed', 'completed', 'shipped',\
+  \ 'processing', 'cancelled'])[1 + ((hashtext('order_status' || g.n)::bigint & 2147483647) % 6)::int],\n  round((800 + ((hashtext('gross_amount'\
+  \ || g.n)::bigint & 2147483647) % 149200)::int) / 100.0, 2),\n  round((0 + ((hashtext('discount_amount' || g.n)::bigint & 2147483647) % 9000)::int)\
+  \ / 100.0, 2),\n  round((0 + ((hashtext('tax_amount' || g.n)::bigint & 2147483647) % 18000)::int) / 100.0, 2),\n  round((0 + ((hashtext('shipping_fee'\
+  \ || g.n)::bigint & 2147483647) % 2500)::int) / 100.0, 2),\n  1 + ((hashtext('item_count' || g.n)::bigint & 2147483647) % 9)::int,\n  ((hashtext('is_gift'\
+  \ || g.n)::bigint & 2147483647) % 100)::int < 11\nFROM generate_series(1, 150000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.orders);"
+- "INSERT INTO retail_src.order_items (order_item_id, order_id, product_id, quantity, unit_price, line_discount, is_promotional)\nSELECT\n  g.n,\n\
+  \  1 + (g.n - 1) / 3,\n  1 + ((hashtext('product_id' || g.n)::bigint & 2147483647) % 5000)::int,\n  1 + ((hashtext('quantity' || g.n)::bigint\
+  \ & 2147483647) % 5)::int,\n  round((300 + ((hashtext('unit_price' || g.n)::bigint & 2147483647) % 89700)::int) / 100.0, 2),\n  round((0 + ((hashtext('line_discount'\
+  \ || g.n)::bigint & 2147483647) % 4000)::int) / 100.0, 2),\n  ((hashtext('is_promotional' || g.n)::bigint & 2147483647) % 100)::int < 22\nFROM\
+  \ generate_series(1, 450000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.order_items);"
+- "INSERT INTO retail_src.payments (payment_id, order_id, payment_date, payment_method, payment_status, paid_amount, processing_fee)\nSELECT\n\
+  \  g.n,\n  g.n,\n  DATE '2025-01-01' + ((hashtext('payment_date' || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['card', 'upi', 'wallet',\
+  \ 'net_banking', 'cash_on_delivery', 'gift_card'])[1 + ((hashtext('payment_method' || g.n)::bigint & 2147483647) % 6)::int],\n  (ARRAY['captured',\
+  \ 'captured', 'captured', 'captured', 'failed', 'pending'])[1 + ((hashtext('payment_status' || g.n)::bigint & 2147483647) % 6)::int],\n  round((800\
+  \ + ((hashtext('paid_amount' || g.n)::bigint & 2147483647) % 159200)::int) / 100.0, 2),\n  round((0 + ((hashtext('processing_fee' || g.n)::bigint\
+  \ & 2147483647) % 3000)::int) / 100.0, 2)\nFROM generate_series(1, 150000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.payments);"
+- "INSERT INTO retail_src.refunds (refund_id, order_id, refund_date, refund_reason, refund_amount, is_full_refund)\nSELECT\n  g.n,\n  1 + ((hashtext('order_id'\
+  \ || g.n)::bigint & 2147483647) % 150000)::int,\n  DATE '2025-01-01' + ((hashtext('refund_date' || g.n)::bigint & 2147483647) % 710)::int,\n\
+  \  (ARRAY['damaged', 'not_as_described', 'late_delivery', 'changed_mind', 'duplicate_charge'])[1 + ((hashtext('refund_reason' || g.n)::bigint\
+  \ & 2147483647) % 5)::int],\n  round((300 + ((hashtext('refund_amount' || g.n)::bigint & 2147483647) % 69700)::int) / 100.0, 2),\n  ((hashtext('is_full_refund'\
+  \ || g.n)::bigint & 2147483647) % 100)::int < 35\nFROM generate_series(1, 9000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.refunds);"
+- "INSERT INTO retail_src.shipments (shipment_id, order_id, warehouse_id, shipped_date, carrier, transit_days, shipping_cost, is_delayed)\nSELECT\n\
+  \  g.n,\n  g.n,\n  1 + ((hashtext('warehouse_id' || g.n)::bigint & 2147483647) % 25)::int,\n  DATE '2025-01-01' + ((hashtext('shipped_date'\
+  \ || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['dhl', 'fedex', 'ups', 'bluedart', 'inhouse'])[1 + ((hashtext('carrier' || g.n)::bigint\
+  \ & 2147483647) % 5)::int],\n  1 + ((hashtext('transit_days' || g.n)::bigint & 2147483647) % 12)::int,\n  round((200 + ((hashtext('shipping_cost'\
+  \ || g.n)::bigint & 2147483647) % 3800)::int) / 100.0, 2),\n  ((hashtext('is_delayed' || g.n)::bigint & 2147483647) % 100)::int < 14\nFROM generate_series(1,\
+  \ 135000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.shipments);"
+- "INSERT INTO retail_src.returns (return_id, order_item_id, warehouse_id, return_date, return_condition, returned_quantity, restocking_cost,\
+  \ is_resellable)\nSELECT\n  g.n,\n  1 + ((hashtext('order_item_id' || g.n)::bigint & 2147483647) % 450000)::int,\n  1 + ((hashtext('warehouse_id'\
+  \ || g.n)::bigint & 2147483647) % 25)::int,\n  DATE '2025-01-01' + ((hashtext('return_date' || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['unopened',\
+  \ 'opened', 'damaged', 'defective'])[1 + ((hashtext('return_condition' || g.n)::bigint & 2147483647) % 4)::int],\n  1 + ((hashtext('returned_quantity'\
+  \ || g.n)::bigint & 2147483647) % 3)::int,\n  round((100 + ((hashtext('restocking_cost' || g.n)::bigint & 2147483647) % 2400)::int) / 100.0,\
+  \ 2),\n  ((hashtext('is_resellable' || g.n)::bigint & 2147483647) % 100)::int < 58\nFROM generate_series(1, 12000) AS g(n)\nWHERE NOT EXISTS\
+  \ (SELECT 1 FROM retail_src.returns);"
+- "INSERT INTO retail_src.inventory_snapshots (snapshot_id, product_id, warehouse_id, snapshot_date, on_hand_quantity, reserved_quantity, reorder_point,\
+  \ stock_value)\nSELECT\n  g.n,\n  1 + ((hashtext('product_id' || g.n)::bigint & 2147483647) % 5000)::int,\n  1 + ((hashtext('warehouse_id' ||\
+  \ g.n)::bigint & 2147483647) % 25)::int,\n  DATE '2025-01-01' + ((hashtext('snapshot_date' || g.n)::bigint & 2147483647) % 710)::int,\n  0 +\
+  \ ((hashtext('on_hand_quantity' || g.n)::bigint & 2147483647) % 801)::int,\n  0 + ((hashtext('reserved_quantity' || g.n)::bigint & 2147483647)\
+  \ % 121)::int,\n  20 + ((hashtext('reorder_point' || g.n)::bigint & 2147483647) % 131)::int,\n  round((0 + ((hashtext('stock_value' || g.n)::bigint\
+  \ & 2147483647) % 4000000)::int) / 100.0, 2)\nFROM generate_series(1, 150000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.inventory_snapshots);"
+- "INSERT INTO retail_src.purchase_orders (purchase_order_id, supplier_id, warehouse_id, product_id, po_date, po_status, ordered_quantity, po_amount,\
+  \ days_to_receive)\nSELECT\n  g.n,\n  1 + ((hashtext('supplier_id' || g.n)::bigint & 2147483647) % 300)::int,\n  1 + ((hashtext('warehouse_id'\
+  \ || g.n)::bigint & 2147483647) % 25)::int,\n  1 + ((hashtext('product_id' || g.n)::bigint & 2147483647) % 5000)::int,\n  DATE '2025-01-01'\
+  \ + ((hashtext('po_date' || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['open', 'received', 'received', 'received', 'cancelled'])[1 +\
+  \ ((hashtext('po_status' || g.n)::bigint & 2147483647) % 5)::int],\n  20 + ((hashtext('ordered_quantity' || g.n)::bigint & 2147483647) % 1981)::int,\n\
+  \  round((20000 + ((hashtext('po_amount' || g.n)::bigint & 2147483647) % 5980000)::int) / 100.0, 2),\n  2 + ((hashtext('days_to_receive' ||\
+  \ g.n)::bigint & 2147483647) % 59)::int\nFROM generate_series(1, 20000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.purchase_orders);"
+- "INSERT INTO retail_src.web_sessions (session_id, customer_id, campaign_id, session_date, device_type, traffic_source, page_views, duration_seconds,\
+  \ is_converted, is_bounce)\nSELECT\n  g.n,\n  1 + ((hashtext('customer_id' || g.n)::bigint & 2147483647) % 50000)::int,\n  1 + ((hashtext('campaign_id'\
+  \ || g.n)::bigint & 2147483647) % 500)::int,\n  DATE '2025-01-01' + ((hashtext('session_date' || g.n)::bigint & 2147483647) % 710)::int,\n \
+  \ (ARRAY['desktop', 'mobile', 'tablet'])[1 + ((hashtext('device_type' || g.n)::bigint & 2147483647) % 3)::int],\n  (ARRAY['direct', 'search',\
+  \ 'social', 'email', 'referral', 'ads'])[1 + ((hashtext('traffic_source' || g.n)::bigint & 2147483647) % 6)::int],\n  1 + ((hashtext('page_views'\
+  \ || g.n)::bigint & 2147483647) % 40)::int,\n  5 + ((hashtext('duration_seconds' || g.n)::bigint & 2147483647) % 1796)::int,\n  ((hashtext('is_converted'\
+  \ || g.n)::bigint & 2147483647) % 100)::int < 6,\n  ((hashtext('is_bounce' || g.n)::bigint & 2147483647) % 100)::int < 33\nFROM generate_series(1,\
+  \ 250000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.web_sessions);"
+- "INSERT INTO retail_src.support_tickets (ticket_id, customer_id, employee_id, opened_on, ticket_category, priority, ticket_status, resolution_hours,\
+  \ satisfaction_score, is_escalated)\nSELECT\n  g.n,\n  1 + ((hashtext('customer_id' || g.n)::bigint & 2147483647) % 50000)::int,\n  1 + ((hashtext('employee_id'\
+  \ || g.n)::bigint & 2147483647) % 2000)::int,\n  DATE '2025-01-01' + ((hashtext('opened_on' || g.n)::bigint & 2147483647) % 710)::int,\n  (ARRAY['delivery',\
+  \ 'payment', 'product', 'return', 'account'])[1 + ((hashtext('ticket_category' || g.n)::bigint & 2147483647) % 5)::int],\n  (ARRAY['low', 'medium',\
+  \ 'high', 'urgent'])[1 + ((hashtext('priority' || g.n)::bigint & 2147483647) % 4)::int],\n  (ARRAY['resolved', 'resolved', 'resolved', 'open',\
+  \ 'waiting'])[1 + ((hashtext('ticket_status' || g.n)::bigint & 2147483647) % 5)::int],\n  1 + ((hashtext('resolution_hours' || g.n)::bigint\
+  \ & 2147483647) % 240)::int,\n  round((100 + ((hashtext('satisfaction_score' || g.n)::bigint & 2147483647) % 400)::int) / 100.0, 2),\n  ((hashtext('is_escalated'\
+  \ || g.n)::bigint & 2147483647) % 100)::int < 8\nFROM generate_series(1, 40000) AS g(n)\nWHERE NOT EXISTS (SELECT 1 FROM retail_src.support_tickets);"
+deployment:
+  engine: postgres
+  repo:
+    url: https://github.com/Akshayram11/retail-360-dp
+    base_dir: retail-360-dp/retail-360
+  compute: ai-compute
+  run_as_user: akshaychametmdcio

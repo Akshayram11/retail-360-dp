@@ -1,0 +1,27 @@
+kind: dq
+name: mart_brand_sales_dq
+depends_on: retail_mart.brand_sales
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_brand_sales_has_rows
+    dimension: completeness
+    description: retail_mart.brand_sales is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: brand_id
+  meta:
+    name: mart_brand_sales_brand_id_not_null
+    dimension: completeness
+    description: brand_id is always set
+- expectation: expect_column_values_to_not_be_null
+  column: order_month
+  meta:
+    name: mart_brand_sales_order_month_not_null
+    dimension: completeness
+    description: order_month is always set
+profiles:
+- lines
+- units
+- revenue

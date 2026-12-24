@@ -1,0 +1,27 @@
+kind: dq
+name: raw_campaigns_dq
+depends_on: retail_bronze.campaigns
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_campaigns_has_rows
+    dimension: completeness
+    description: retail_bronze.campaigns is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: campaign_id
+  meta:
+    name: raw_campaigns_campaign_id_not_null
+    dimension: completeness
+    description: campaign_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: campaign_id
+  meta:
+    name: raw_campaigns_campaign_id_unique
+    dimension: uniqueness
+    description: campaign_id is the grain
+profiles:
+- campaign_channel
+- objective
+- budget_amount

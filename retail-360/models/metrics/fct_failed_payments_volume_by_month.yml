@@ -1,0 +1,26 @@
+kind: metric
+name: fct_failed_payments_volume_by_month
+measure: fct_failed_payments.record_count
+ts: fct_failed_payments.payment_month
+granularity: month
+description: Number of payment rows, month by month, for fct failed payments.
+owner: akshaychametmdcio
+dimensions:
+- name: payment_method
+  ref: fct_failed_payments.payment_method
+- name: payment_status
+  ref: fct_failed_payments.payment_status
+- name: paid_amount_band
+  ref: fct_failed_payments.paid_amount_band
+tags:
+- finance
+- trend
+terms:
+- glossary.finance
+ai_context:
+  instructions: Monthly trend of record count from fct_failed_payments.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

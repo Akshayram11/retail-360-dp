@@ -1,0 +1,173 @@
+kind: semantic
+name: mart_supplier_purchasing
+depends_on: retail_mart.supplier_purchasing
+owner: akshaychametmdcio
+description: Monthly purchasing by supplier. One row per supplier and po month combination.
+tags:
+- mart
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Monthly purchasing by supplier. This is pre-summarised figures in the supply chain domain; grain: supplier_id, po_month. Refer
+    to members as mart_supplier_purchasing.<member>. Use this for business questions.'
+  synonyms:
+  - supplier purchasing
+  - supplier and po month combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many supplier purchasing rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_supplier_purchasing.record_count)
+
+      FROM mart_supplier_purchasing;
+
+      '
+dimensions:
+- name: supplier_id
+  description: Supplier ordered from
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: po_month
+  description: First day of the month of po date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - po month
+- name: purchase_orders
+  description: Number of purchase orders
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - purchase orders
+- name: ordered_units
+  description: Units ordered
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - ordered units
+- name: po_value
+  description: Value ordered, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - po value
+- name: avg_days_to_receive
+  description: Average days to receive
+  tags:
+  - supply_chain
+  - rate
+  ai_context:
+    synonyms:
+    - avg days to receive
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_supplier_purchasing.supplier_id}'
+  description: Number of supplier and po month combination rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of supplier and po month combination rows. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - how many supplier purchasing
+    - count of supplier purchasing
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{mart_supplier_purchasing.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: total_purchase_orders
+  type: sum
+  expression: '{mart_supplier_purchasing.purchase_orders}'
+  description: Total purchase orders
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total purchase orders. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - sum of purchase orders
+    - purchase orders
+- name: total_ordered_units
+  type: sum
+  expression: '{mart_supplier_purchasing.ordered_units}'
+  description: Total ordered units
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total ordered units. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - sum of ordered units
+    - ordered units
+- name: total_po_value
+  type: sum
+  expression: '{mart_supplier_purchasing.po_value}'
+  description: Total po value in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total po value in US dollars. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - sum of po value
+    - po value
+- name: average_po_value
+  type: avg
+  expression: '{mart_supplier_purchasing.po_value}'
+  description: Average po value per supplier and po month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average po value per supplier and po month combination in US dollars. Computed from supplier purchasing (supplier and po month
+      combination grain).
+    synonyms:
+    - mean po value
+    - typical po value
+- name: average_avg_days_to_receive
+  type: avg
+  expression: '{mart_supplier_purchasing.avg_days_to_receive}'
+  description: Average avg days to receive
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Average avg days to receive. Computed from supplier purchasing (supplier and po month combination grain).
+    synonyms:
+    - mean avg days to receive

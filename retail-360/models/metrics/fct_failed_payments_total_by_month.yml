@@ -1,0 +1,26 @@
+kind: metric
+name: fct_failed_payments_total_by_month
+measure: fct_failed_payments.total_paid_amount
+ts: fct_failed_payments.payment_month
+granularity: month
+description: Total paid amount in US dollars, month by month, for fct failed payments.
+owner: akshaychametmdcio
+dimensions:
+- name: payment_method
+  ref: fct_failed_payments.payment_method
+- name: payment_status
+  ref: fct_failed_payments.payment_status
+- name: paid_amount_band
+  ref: fct_failed_payments.paid_amount_band
+tags:
+- finance
+- trend
+terms:
+- glossary.finance
+ai_context:
+  instructions: Monthly trend of total paid amount from fct_failed_payments.
+  synonyms:
+  - monthly total paid amount
+  - total paid amount trend
+  caveats:
+  - All data is synthetic.

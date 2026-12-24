@@ -1,0 +1,353 @@
+kind: semantic
+name: fct_delayed_shipments
+depends_on: retail_gold.fct_delayed_shipments
+owner: akshaychametmdcio
+description: Shipments delivered after the promise date. One row per shipment.
+tags:
+- gold
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Shipments delivered after the promise date. This is the conformed dimensions and facts to report from in the supply chain domain;
+    grain: shipment_id. Refer to members as fct_delayed_shipments.<member>. Use this for business questions.'
+  synonyms:
+  - fct delayed shipments
+  - shipment
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many fct delayed shipments rows are there
+    format: sql
+    query: 'SELECT MEASURE(fct_delayed_shipments.record_count)
+
+      FROM fct_delayed_shipments;
+
+      '
+  - description: total transit days by carrier
+    format: sql
+    query: "SELECT\n  fct_delayed_shipments.carrier,\n  MEASURE(fct_delayed_shipments.total_transit_days)\nFROM fct_delayed_shipments\nGROUP BY\
+      \ 1;\n"
+  - description: total transit days by carrier (REST API)
+    format: rest
+    query: '{"measures": ["fct_delayed_shipments.total_transit_days"], "dimensions": ["fct_delayed_shipments.carrier"]}
+
+      '
+dimensions:
+- name: shipment_id
+  description: Unique identifier of the shipment
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - shipment id
+    - shipment key
+- name: order_id
+  description: Order delivered
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: warehouse_id
+  description: Warehouse that shipped it
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: shipped_date
+  description: Date the parcel left the warehouse
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - shipped date
+- name: carrier
+  description: 'Delivery company. One of: dhl, fedex, ups, bluedart, inhouse'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - carrier
+- name: transit_days
+  description: Days in transit
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - transit days
+- name: shipping_cost
+  description: Cost paid to the carrier, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping cost
+- name: is_delayed
+  description: True when delivered after the promise date
+  tags:
+  - supply_chain
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is delayed
+- name: shipped_month
+  description: First day of the month of shipped date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - shipped month
+- name: shipped_weekday
+  description: Day of week of shipped date
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - shipped weekday
+- name: shipping_cost_band
+  description: 'Size band of shipping cost: low under 50, medium under 500, high otherwise'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - shipping cost band
+- name: customer_id
+  description: Customer who placed the order (from the order)
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone (from the order)'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+- name: warehouse_region
+  description: 'Sales region served. One of: north, south, east, west, central (from the warehouse)'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse region
+- name: order_date
+  description: Date the order was placed (from the order)
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order date
+- name: customer_region
+  description: 'Sales region the customer lives in. One of: north, south, east, west, central (from the order)'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer region
+measures:
+- name: record_count
+  type: count
+  expression: '{fct_delayed_shipments.shipment_id}'
+  description: Number of shipment rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of shipment rows. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - how many fct delayed shipments
+    - count of fct delayed shipments
+- name: distinct_orders
+  type: count_distinct
+  expression: '{fct_delayed_shipments.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{fct_delayed_shipments.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: total_transit_days
+  type: sum
+  expression: '{fct_delayed_shipments.transit_days}'
+  description: Total transit days
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total transit days. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - sum of transit days
+    - transit days
+- name: total_shipping_cost
+  type: sum
+  expression: '{fct_delayed_shipments.shipping_cost}'
+  description: Total shipping cost in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total shipping cost in US dollars. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - sum of shipping cost
+    - shipping cost
+- name: average_shipping_cost
+  type: avg
+  expression: '{fct_delayed_shipments.shipping_cost}'
+  description: Average shipping cost per shipment in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping cost per shipment in US dollars. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - mean shipping cost
+    - typical shipping cost
+- name: delayed_count
+  type: number
+  expression: SUM(CASE WHEN {fct_delayed_shipments.is_delayed} THEN 1 ELSE 0 END)
+  description: Number of shipment rows where is delayed is true
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of shipment rows where is delayed is true. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - how many delayed
+- name: delayed_share
+  type: number
+  expression: AVG(CASE WHEN {fct_delayed_shipments.is_delayed} THEN 1.0 ELSE 0.0 END)
+  description: Share of shipment rows where is delayed is true, from 0 to 1
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Share of shipment rows where is delayed is true, from 0 to 1. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - delayed rate
+    - percentage delayed
+- name: distinct_customers
+  type: count_distinct
+  expression: '{fct_delayed_shipments.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from fct delayed shipments (shipment grain).
+    synonyms:
+    - unique customer
+    - number of customers
+segments:
+- name: delayed_only
+  expression: '{fct_delayed_shipments.is_delayed} = TRUE'
+  description: Only rows where is delayed is true
+  ai_context:
+    synonyms:
+    - only delayed
+- name: carrier_is_dhl
+  expression: '{fct_delayed_shipments.carrier} = ''dhl'''
+  description: Only rows where carrier is dhl
+  ai_context:
+    synonyms:
+    - dhl fct delayed shipments
+- name: sales_channel_is_web
+  expression: '{fct_delayed_shipments.sales_channel} = ''web'''
+  description: Only rows where sales channel is web
+  ai_context:
+    synonyms:
+    - web fct delayed shipments
+joins:
+- name: dim_warehouse
+  type: many_to_one
+  'on': warehouse_id
+  ai_context:
+    instructions: Join to dim_warehouse for attributes of the warehouse.
+- name: dim_customer
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to dim_customer for attributes of the customer.

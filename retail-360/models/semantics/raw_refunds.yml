@@ -1,0 +1,189 @@
+kind: semantic
+name: raw_refunds
+depends_on: retail_bronze.refunds
+owner: akshaychametmdcio
+description: Raw refund records as loaded from the source system. Money returned to customers. One row per refund.
+tags:
+- bronze
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Raw refund records as loaded from the source system. Money returned to customers. This is raw source data in the finance domain;
+    grain: refund_id. Refer to members as raw_refunds.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - refunds
+  - refund
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many refunds rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_refunds.record_count)
+
+      FROM raw_refunds;
+
+      '
+  - description: total refund amount by refund reason
+    format: sql
+    query: "SELECT\n  raw_refunds.refund_reason,\n  MEASURE(raw_refunds.total_refund_amount)\nFROM raw_refunds\nGROUP BY 1;\n"
+  - description: total refund amount by refund reason (REST API)
+    format: rest
+    query: '{"measures": ["raw_refunds.total_refund_amount"], "dimensions": ["raw_refunds.refund_reason"]}
+
+      '
+dimensions:
+- name: refund_id
+  description: Unique identifier of the refund
+  tags:
+  - finance
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - refund id
+    - refund key
+- name: order_id
+  description: Order being refunded
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: refund_date
+  description: Date the refund was issued
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - refund date
+- name: refund_reason
+  description: 'Why the money was returned. One of: damaged, not_as_described, late_delivery, changed_mind, duplicate_charge'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - refund reason
+- name: refund_amount
+  description: Amount refunded, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - refund amount
+- name: is_full_refund
+  description: True when the whole order was refunded
+  tags:
+  - finance
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is full refund
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_refunds.refund_id}'
+  description: Number of refund rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of refund rows. Computed from refunds (refund grain).
+    synonyms:
+    - how many refunds
+    - count of refunds
+- name: distinct_orders
+  type: count_distinct
+  expression: '{raw_refunds.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from refunds (refund grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: total_refund_amount
+  type: sum
+  expression: '{raw_refunds.refund_amount}'
+  description: Total refund amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total refund amount in US dollars. Computed from refunds (refund grain).
+    synonyms:
+    - sum of refund amount
+    - refund amount
+- name: average_refund_amount
+  type: avg
+  expression: '{raw_refunds.refund_amount}'
+  description: Average refund amount per refund in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average refund amount per refund in US dollars. Computed from refunds (refund grain).
+    synonyms:
+    - mean refund amount
+    - typical refund amount
+- name: full_refund_count
+  type: number
+  expression: SUM(CASE WHEN {raw_refunds.is_full_refund} THEN 1 ELSE 0 END)
+  description: Number of refund rows where is full refund is true
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of refund rows where is full refund is true. Computed from refunds (refund grain).
+    synonyms:
+    - how many full refund
+- name: full_refund_share
+  type: number
+  expression: AVG(CASE WHEN {raw_refunds.is_full_refund} THEN 1.0 ELSE 0.0 END)
+  description: Share of refund rows where is full refund is true, from 0 to 1
+  tags:
+  - ratio
+  - finance
+  ai_context:
+    instructions: Share of refund rows where is full refund is true, from 0 to 1. Computed from refunds (refund grain).
+    synonyms:
+    - full refund rate
+    - percentage full refund
+segments:
+- name: full_refund_only
+  expression: '{raw_refunds.is_full_refund} = TRUE'
+  description: Only rows where is full refund is true
+  ai_context:
+    synonyms:
+    - only full refund
+- name: refund_reason_is_damaged
+  expression: '{raw_refunds.refund_reason} = ''damaged'''
+  description: Only rows where refund reason is damaged
+  ai_context:
+    synonyms:
+    - damaged refunds

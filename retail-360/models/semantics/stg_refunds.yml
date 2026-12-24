@@ -1,0 +1,277 @@
+kind: semantic
+name: stg_refunds
+depends_on: retail_silver.refunds
+owner: akshaychametmdcio
+description: Cleaned refund records with calendar columns, value bands and related attributes. Money returned to customers. One row per refund.
+tags:
+- silver
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Cleaned refund records with calendar columns, value bands and related attributes. Money returned to customers. This is cleaned,
+    joinable data in the finance domain; grain: refund_id. Refer to members as stg_refunds.<member>. Prefer the gold and mart models for business
+    questions.'
+  synonyms:
+  - refunds
+  - refund
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many refunds rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_refunds.record_count)
+
+      FROM stg_refunds;
+
+      '
+  - description: total refund amount by refund reason
+    format: sql
+    query: "SELECT\n  stg_refunds.refund_reason,\n  MEASURE(stg_refunds.total_refund_amount)\nFROM stg_refunds\nGROUP BY 1;\n"
+  - description: total refund amount by refund reason (REST API)
+    format: rest
+    query: '{"measures": ["stg_refunds.total_refund_amount"], "dimensions": ["stg_refunds.refund_reason"]}
+
+      '
+dimensions:
+- name: refund_id
+  description: Unique identifier of the refund
+  tags:
+  - finance
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - refund id
+    - refund key
+- name: order_id
+  description: Order being refunded
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: refund_date
+  description: Date the refund was issued
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - refund date
+- name: refund_reason
+  description: 'Why the money was returned. One of: damaged, not_as_described, late_delivery, changed_mind, duplicate_charge'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - refund reason
+- name: refund_amount
+  description: Amount refunded, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - refund amount
+- name: is_full_refund
+  description: True when the whole order was refunded
+  tags:
+  - finance
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is full refund
+- name: refund_month
+  description: First day of the month of refund date
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - refund month
+- name: refund_weekday
+  description: Day of week of refund date
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - refund weekday
+- name: refund_amount_band
+  description: 'Size band of refund amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - refund amount band
+- name: customer_id
+  description: Customer who placed the order (from the order)
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone (from the order)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_refunds.refund_id}'
+  description: Number of refund rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of refund rows. Computed from refunds (refund grain).
+    synonyms:
+    - how many refunds
+    - count of refunds
+- name: distinct_orders
+  type: count_distinct
+  expression: '{stg_refunds.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from refunds (refund grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: total_refund_amount
+  type: sum
+  expression: '{stg_refunds.refund_amount}'
+  description: Total refund amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total refund amount in US dollars. Computed from refunds (refund grain).
+    synonyms:
+    - sum of refund amount
+    - refund amount
+- name: average_refund_amount
+  type: avg
+  expression: '{stg_refunds.refund_amount}'
+  description: Average refund amount per refund in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average refund amount per refund in US dollars. Computed from refunds (refund grain).
+    synonyms:
+    - mean refund amount
+    - typical refund amount
+- name: full_refund_count
+  type: number
+  expression: SUM(CASE WHEN {stg_refunds.is_full_refund} THEN 1 ELSE 0 END)
+  description: Number of refund rows where is full refund is true
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of refund rows where is full refund is true. Computed from refunds (refund grain).
+    synonyms:
+    - how many full refund
+- name: full_refund_share
+  type: number
+  expression: AVG(CASE WHEN {stg_refunds.is_full_refund} THEN 1.0 ELSE 0.0 END)
+  description: Share of refund rows where is full refund is true, from 0 to 1
+  tags:
+  - ratio
+  - finance
+  ai_context:
+    instructions: Share of refund rows where is full refund is true, from 0 to 1. Computed from refunds (refund grain).
+    synonyms:
+    - full refund rate
+    - percentage full refund
+- name: distinct_customers
+  type: count_distinct
+  expression: '{stg_refunds.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from refunds (refund grain).
+    synonyms:
+    - unique customer
+    - number of customers
+segments:
+- name: full_refund_only
+  expression: '{stg_refunds.is_full_refund} = TRUE'
+  description: Only rows where is full refund is true
+  ai_context:
+    synonyms:
+    - only full refund
+- name: refund_reason_is_damaged
+  expression: '{stg_refunds.refund_reason} = ''damaged'''
+  description: Only rows where refund reason is damaged
+  ai_context:
+    synonyms:
+    - damaged refunds
+- name: sales_channel_is_web
+  expression: '{stg_refunds.sales_channel} = ''web'''
+  description: Only rows where sales channel is web
+  ai_context:
+    synonyms:
+    - web refunds
+joins:
+- name: stg_orders
+  type: many_to_one
+  'on': order_id
+  ai_context:
+    instructions: Join to stg_orders for attributes of the order.
+- name: stg_customers
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to stg_customers for attributes of the customer.

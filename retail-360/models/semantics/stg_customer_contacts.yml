@@ -1,0 +1,301 @@
+kind: semantic
+name: stg_customer_contacts
+depends_on: retail_silver.customer_contacts
+owner: akshaychametmdcio
+description: Customers with their primary delivery address. One row per customer.
+tags:
+- silver
+- customer
+terms:
+- glossary.customer
+ai_context:
+  instructions: 'Customers with their primary delivery address. This is cleaned, joinable data in the customer domain; grain: customer_id. Refer
+    to members as stg_customer_contacts.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - customer contacts
+  - customer
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many customer contacts rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_customer_contacts.record_count)
+
+      FROM stg_customer_contacts;
+
+      '
+  - description: total age years by customer region
+    format: sql
+    query: "SELECT\n  stg_customer_contacts.customer_region,\n  MEASURE(stg_customer_contacts.total_age_years)\nFROM stg_customer_contacts\nGROUP\
+      \ BY 1;\n"
+  - description: total age years by customer region (REST API)
+    format: rest
+    query: '{"measures": ["stg_customer_contacts.total_age_years"], "dimensions": ["stg_customer_contacts.customer_region"]}
+
+      '
+dimensions:
+- name: customer_id
+  description: Unique identifier of the customer
+  tags:
+  - customer
+  - pk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: customer_name
+  description: Synthetic name of the customer
+  tags:
+  - customer
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer name
+- name: customer_region
+  description: 'Sales region the customer lives in. One of: north, south, east, west, central'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer region
+- name: loyalty_tier
+  description: 'Loyalty programme tier. One of: bronze, silver, gold, platinum'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - loyalty tier
+- name: acquisition_channel
+  description: 'How the customer was first acquired. One of: organic, paid_search, social, referral, store, email'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - acquisition channel
+- name: signup_date
+  description: Date the customer registered
+  tags:
+  - customer
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - signup date
+- name: age_years
+  description: Age in years
+  tags:
+  - customer
+  - qty
+  ai_context:
+    synonyms:
+    - age years
+- name: is_marketing_opt_in
+  description: True when the customer accepts marketing
+  tags:
+  - customer
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is marketing opt in
+- name: is_test_account
+  description: True for internal test accounts
+  tags:
+  - customer
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is test account
+- name: signup_month
+  description: First day of the month of signup date
+  tags:
+  - customer
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - signup month
+- name: signup_weekday
+  description: Day of week of signup date
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - signup weekday
+- name: city
+  description: 'City of the address. One of: Austin, Pune, Berlin, London, Toronto, Sydney, Tokyo, Madrid (from the address)'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - city
+- name: address_type
+  description: 'Kind of dwelling. One of: home, office, pickup_point (from the address)'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - address type
+- name: is_remote_area
+  description: True when delivery needs a surcharge (from the address)
+  tags:
+  - customer
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is remote area
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_customer_contacts.customer_id}'
+  description: Number of customer rows
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of customer rows. Computed from customer contacts (customer grain).
+    synonyms:
+    - how many customer contacts
+    - count of customer contacts
+- name: total_age_years
+  type: sum
+  expression: '{stg_customer_contacts.age_years}'
+  description: Total age years
+  tags:
+  - volume
+  - customer
+  ai_context:
+    instructions: Total age years. Computed from customer contacts (customer grain).
+    synonyms:
+    - sum of age years
+    - age years
+- name: marketing_opt_in_count
+  type: number
+  expression: SUM(CASE WHEN {stg_customer_contacts.is_marketing_opt_in} THEN 1 ELSE 0 END)
+  description: Number of customer rows where is marketing opt in is true
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of customer rows where is marketing opt in is true. Computed from customer contacts (customer grain).
+    synonyms:
+    - how many marketing opt in
+- name: marketing_opt_in_share
+  type: number
+  expression: AVG(CASE WHEN {stg_customer_contacts.is_marketing_opt_in} THEN 1.0 ELSE 0.0 END)
+  description: Share of customer rows where is marketing opt in is true, from 0 to 1
+  tags:
+  - ratio
+  - customer
+  ai_context:
+    instructions: Share of customer rows where is marketing opt in is true, from 0 to 1. Computed from customer contacts (customer grain).
+    synonyms:
+    - marketing opt in rate
+    - percentage marketing opt in
+- name: test_account_count
+  type: number
+  expression: SUM(CASE WHEN {stg_customer_contacts.is_test_account} THEN 1 ELSE 0 END)
+  description: Number of customer rows where is test account is true
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of customer rows where is test account is true. Computed from customer contacts (customer grain).
+    synonyms:
+    - how many test account
+- name: test_account_share
+  type: number
+  expression: AVG(CASE WHEN {stg_customer_contacts.is_test_account} THEN 1.0 ELSE 0.0 END)
+  description: Share of customer rows where is test account is true, from 0 to 1
+  tags:
+  - ratio
+  - customer
+  ai_context:
+    instructions: Share of customer rows where is test account is true, from 0 to 1. Computed from customer contacts (customer grain).
+    synonyms:
+    - test account rate
+    - percentage test account
+- name: remote_area_count
+  type: number
+  expression: SUM(CASE WHEN {stg_customer_contacts.is_remote_area} THEN 1 ELSE 0 END)
+  description: Number of customer rows where is remote area is true
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of customer rows where is remote area is true. Computed from customer contacts (customer grain).
+    synonyms:
+    - how many remote area
+- name: remote_area_share
+  type: number
+  expression: AVG(CASE WHEN {stg_customer_contacts.is_remote_area} THEN 1.0 ELSE 0.0 END)
+  description: Share of customer rows where is remote area is true, from 0 to 1
+  tags:
+  - ratio
+  - customer
+  ai_context:
+    instructions: Share of customer rows where is remote area is true, from 0 to 1. Computed from customer contacts (customer grain).
+    synonyms:
+    - remote area rate
+    - percentage remote area
+segments:
+- name: marketing_opt_in_only
+  expression: '{stg_customer_contacts.is_marketing_opt_in} = TRUE'
+  description: Only rows where is marketing opt in is true
+  ai_context:
+    synonyms:
+    - only marketing opt in
+- name: test_account_only
+  expression: '{stg_customer_contacts.is_test_account} = TRUE'
+  description: Only rows where is test account is true
+  ai_context:
+    synonyms:
+    - only test account
+- name: remote_area_only
+  expression: '{stg_customer_contacts.is_remote_area} = TRUE'
+  description: Only rows where is remote area is true
+  ai_context:
+    synonyms:
+    - only remote area

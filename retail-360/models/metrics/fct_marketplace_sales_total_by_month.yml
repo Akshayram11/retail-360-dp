@@ -1,0 +1,26 @@
+kind: metric
+name: fct_marketplace_sales_total_by_month
+measure: fct_marketplace_sales.total_gross_amount
+ts: fct_marketplace_sales.order_month
+granularity: month
+description: Total gross amount in US dollars, month by month, for fct marketplace sales.
+owner: akshaychametmdcio
+dimensions:
+- name: sales_channel
+  ref: fct_marketplace_sales.sales_channel
+- name: order_status
+  ref: fct_marketplace_sales.order_status
+- name: gross_amount_band
+  ref: fct_marketplace_sales.gross_amount_band
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of total gross amount from fct_marketplace_sales.
+  synonyms:
+  - monthly total gross amount
+  - total gross amount trend
+  caveats:
+  - All data is synthetic.

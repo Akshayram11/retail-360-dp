@@ -1,0 +1,177 @@
+kind: semantic
+name: mart_carrier_performance
+depends_on: retail_mart.carrier_performance
+owner: akshaychametmdcio
+description: Monthly delivery performance by carrier. One row per carrier and shipped month combination.
+tags:
+- mart
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Monthly delivery performance by carrier. This is pre-summarised figures in the supply chain domain; grain: carrier, shipped_month.
+    Refer to members as mart_carrier_performance.<member>. Use this for business questions.'
+  synonyms:
+  - carrier performance
+  - carrier and shipped month combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many carrier performance rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_carrier_performance.record_count)
+
+      FROM mart_carrier_performance;
+
+      '
+  - description: total shipments by carrier
+    format: sql
+    query: "SELECT\n  mart_carrier_performance.carrier,\n  MEASURE(mart_carrier_performance.total_shipments)\nFROM mart_carrier_performance\n\
+      GROUP BY 1;\n"
+  - description: total shipments by carrier (REST API)
+    format: rest
+    query: '{"measures": ["mart_carrier_performance.total_shipments"], "dimensions": ["mart_carrier_performance.carrier"]}
+
+      '
+dimensions:
+- name: carrier
+  description: 'Delivery company. One of: dhl, fedex, ups, bluedart, inhouse'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - carrier
+- name: shipped_month
+  description: First day of the month of shipped date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - shipped month
+- name: shipments
+  description: Number of shipments
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - shipments
+- name: shipping_cost
+  description: Cost paid to carriers, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping cost
+- name: avg_transit_days
+  description: Average days in transit
+  tags:
+  - supply_chain
+  - rate
+  ai_context:
+    synonyms:
+    - avg transit days
+- name: delayed
+  description: Shipments delivered late
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - delayed
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_carrier_performance.carrier}'
+  description: Number of carrier and shipped month combination rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of carrier and shipped month combination rows. Computed from carrier performance (carrier and shipped month combination
+      grain).
+    synonyms:
+    - how many carrier performance
+    - count of carrier performance
+- name: total_shipments
+  type: sum
+  expression: '{mart_carrier_performance.shipments}'
+  description: Total shipments
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total shipments. Computed from carrier performance (carrier and shipped month combination grain).
+    synonyms:
+    - sum of shipments
+    - shipments
+- name: total_shipping_cost
+  type: sum
+  expression: '{mart_carrier_performance.shipping_cost}'
+  description: Total shipping cost in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total shipping cost in US dollars. Computed from carrier performance (carrier and shipped month combination grain).
+    synonyms:
+    - sum of shipping cost
+    - shipping cost
+- name: average_shipping_cost
+  type: avg
+  expression: '{mart_carrier_performance.shipping_cost}'
+  description: Average shipping cost per carrier and shipped month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping cost per carrier and shipped month combination in US dollars. Computed from carrier performance (carrier and
+      shipped month combination grain).
+    synonyms:
+    - mean shipping cost
+    - typical shipping cost
+- name: average_avg_transit_days
+  type: avg
+  expression: '{mart_carrier_performance.avg_transit_days}'
+  description: Average avg transit days
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Average avg transit days. Computed from carrier performance (carrier and shipped month combination grain).
+    synonyms:
+    - mean avg transit days
+- name: total_delayed
+  type: sum
+  expression: '{mart_carrier_performance.delayed}'
+  description: Total delayed
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total delayed. Computed from carrier performance (carrier and shipped month combination grain).
+    synonyms:
+    - sum of delayed
+    - delayed
+segments:
+- name: carrier_is_dhl
+  expression: '{mart_carrier_performance.carrier} = ''dhl'''
+  description: Only rows where carrier is dhl
+  ai_context:
+    synonyms:
+    - dhl carrier performance

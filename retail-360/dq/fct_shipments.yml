@@ -1,0 +1,27 @@
+kind: dq
+name: fct_shipments_dq
+depends_on: retail_gold.fct_shipments
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: fct_shipments_has_rows
+    dimension: completeness
+    description: retail_gold.fct_shipments is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: shipment_id
+  meta:
+    name: fct_shipments_shipment_id_not_null
+    dimension: completeness
+    description: shipment_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: shipment_id
+  meta:
+    name: fct_shipments_shipment_id_unique
+    dimension: uniqueness
+    description: shipment_id is the grain
+profiles:
+- carrier
+- transit_days
+- shipping_cost

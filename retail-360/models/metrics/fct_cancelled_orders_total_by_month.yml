@@ -1,0 +1,26 @@
+kind: metric
+name: fct_cancelled_orders_total_by_month
+measure: fct_cancelled_orders.total_gross_amount
+ts: fct_cancelled_orders.order_month
+granularity: month
+description: Total gross amount in US dollars, month by month, for fct cancelled orders.
+owner: akshaychametmdcio
+dimensions:
+- name: sales_channel
+  ref: fct_cancelled_orders.sales_channel
+- name: order_status
+  ref: fct_cancelled_orders.order_status
+- name: gross_amount_band
+  ref: fct_cancelled_orders.gross_amount_band
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of total gross amount from fct_cancelled_orders.
+  synonyms:
+  - monthly total gross amount
+  - total gross amount trend
+  caveats:
+  - All data is synthetic.

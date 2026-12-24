@@ -1,0 +1,570 @@
+kind: semantic
+name: stg_order_payments
+depends_on: retail_silver.order_payments
+owner: akshaychametmdcio
+description: Orders next to their payment outcome. One row per order.
+tags:
+- silver
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Orders next to their payment outcome. This is cleaned, joinable data in the finance domain; grain: order_id. Refer to members
+    as stg_order_payments.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - order payments
+  - order
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many order payments rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_order_payments.record_count)
+
+      FROM stg_order_payments;
+
+      '
+  - description: total gross amount by sales channel
+    format: sql
+    query: "SELECT\n  stg_order_payments.sales_channel,\n  MEASURE(stg_order_payments.total_gross_amount)\nFROM stg_order_payments\nGROUP BY 1;\n"
+  - description: total gross amount by sales channel (REST API)
+    format: rest
+    query: '{"measures": ["stg_order_payments.total_gross_amount"], "dimensions": ["stg_order_payments.sales_channel"]}
+
+      '
+dimensions:
+- name: order_id
+  description: Unique identifier of the order
+  tags:
+  - finance
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: customer_id
+  description: Customer who placed the order
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: store_id
+  description: Store credited with the order
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - store id
+    - store key
+- name: campaign_id
+  description: Campaign credited with the order
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: order_date
+  description: Date the order was placed
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order date
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+- name: order_status
+  description: 'Current state of the order. One of: completed, completed, completed, shipped, processing, cancelled'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - order status
+- name: gross_amount
+  description: Order value before discount and tax, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - gross amount
+- name: discount_amount
+  description: Discount given, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - discount amount
+- name: tax_amount
+  description: Tax charged, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - tax amount
+- name: shipping_fee
+  description: Delivery fee charged, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping fee
+- name: item_count
+  description: Units on the order
+  tags:
+  - finance
+  - qty
+  ai_context:
+    synonyms:
+    - item count
+- name: is_gift
+  description: True when sent as a gift
+  tags:
+  - finance
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is gift
+- name: order_month
+  description: First day of the month of order date
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order month
+- name: order_weekday
+  description: Day of week of order date
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - order weekday
+- name: gross_amount_band
+  description: 'Size band of gross amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - gross amount band
+- name: customer_region
+  description: 'Sales region the customer lives in. One of: north, south, east, west, central (from the customer)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer region
+- name: loyalty_tier
+  description: 'Loyalty programme tier. One of: bronze, silver, gold, platinum (from the customer)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - loyalty tier
+- name: store_region
+  description: 'Sales region of the store. One of: north, south, east, west, central (from the store)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store region
+- name: store_format
+  description: 'Store format. One of: flagship, standard, express, outlet (from the store)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store format
+- name: campaign_channel
+  description: 'Marketing channel. One of: search, social, email, display, affiliate, tv (from the campaign)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign channel
+- name: objective
+  description: 'What the campaign aims for. One of: acquisition, retention, clearance, awareness (from the campaign)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - objective
+- name: payment_id
+  description: Unique identifier of the payment (from the payment)
+  tags:
+  - finance
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - payment id
+    - payment key
+- name: payment_method
+  description: 'Instrument used. One of: card, upi, wallet, net_banking, cash_on_delivery, gift_card (from the payment)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment method
+- name: payment_status
+  description: 'Outcome of the payment. One of: captured, captured, captured, captured, failed, pending (from the payment)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment status
+- name: paid_amount
+  description: Amount paid, in US dollars (from the payment)
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - paid amount
+- name: processing_fee
+  description: Fee charged by the payment provider, in US dollars (from the payment)
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - processing fee
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_order_payments.order_id}'
+  description: Number of order rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of order rows. Computed from order payments (order grain).
+    synonyms:
+    - how many order payments
+    - count of order payments
+- name: distinct_customers
+  type: count_distinct
+  expression: '{stg_order_payments.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from order payments (order grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: distinct_stores
+  type: count_distinct
+  expression: '{stg_order_payments.store_id}'
+  description: Number of different store values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different store values. Computed from order payments (order grain).
+    synonyms:
+    - unique store
+    - number of stores
+- name: distinct_campaigns
+  type: count_distinct
+  expression: '{stg_order_payments.campaign_id}'
+  description: Number of different campaign values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different campaign values. Computed from order payments (order grain).
+    synonyms:
+    - unique campaign
+    - number of campaigns
+- name: total_gross_amount
+  type: sum
+  expression: '{stg_order_payments.gross_amount}'
+  description: Total gross amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total gross amount in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of gross amount
+    - gross amount
+- name: average_gross_amount
+  type: avg
+  expression: '{stg_order_payments.gross_amount}'
+  description: Average gross amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average gross amount per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean gross amount
+    - typical gross amount
+- name: total_discount_amount
+  type: sum
+  expression: '{stg_order_payments.discount_amount}'
+  description: Total discount amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total discount amount in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of discount amount
+    - discount amount
+- name: average_discount_amount
+  type: avg
+  expression: '{stg_order_payments.discount_amount}'
+  description: Average discount amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average discount amount per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean discount amount
+    - typical discount amount
+- name: total_tax_amount
+  type: sum
+  expression: '{stg_order_payments.tax_amount}'
+  description: Total tax amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total tax amount in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of tax amount
+    - tax amount
+- name: average_tax_amount
+  type: avg
+  expression: '{stg_order_payments.tax_amount}'
+  description: Average tax amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average tax amount per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean tax amount
+    - typical tax amount
+- name: total_shipping_fee
+  type: sum
+  expression: '{stg_order_payments.shipping_fee}'
+  description: Total shipping fee in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total shipping fee in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of shipping fee
+    - shipping fee
+- name: average_shipping_fee
+  type: avg
+  expression: '{stg_order_payments.shipping_fee}'
+  description: Average shipping fee per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping fee per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean shipping fee
+    - typical shipping fee
+- name: total_item_count
+  type: sum
+  expression: '{stg_order_payments.item_count}'
+  description: Total item count
+  tags:
+  - volume
+  - finance
+  ai_context:
+    instructions: Total item count. Computed from order payments (order grain).
+    synonyms:
+    - sum of item count
+    - item count
+- name: gift_count
+  type: number
+  expression: SUM(CASE WHEN {stg_order_payments.is_gift} THEN 1 ELSE 0 END)
+  description: Number of order rows where is gift is true
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of order rows where is gift is true. Computed from order payments (order grain).
+    synonyms:
+    - how many gift
+- name: gift_share
+  type: number
+  expression: AVG(CASE WHEN {stg_order_payments.is_gift} THEN 1.0 ELSE 0.0 END)
+  description: Share of order rows where is gift is true, from 0 to 1
+  tags:
+  - ratio
+  - finance
+  ai_context:
+    instructions: Share of order rows where is gift is true, from 0 to 1. Computed from order payments (order grain).
+    synonyms:
+    - gift rate
+    - percentage gift
+- name: total_paid_amount
+  type: sum
+  expression: '{stg_order_payments.paid_amount}'
+  description: Total paid amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total paid amount in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of paid amount
+    - paid amount
+- name: average_paid_amount
+  type: avg
+  expression: '{stg_order_payments.paid_amount}'
+  description: Average paid amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average paid amount per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean paid amount
+    - typical paid amount
+- name: total_processing_fee
+  type: sum
+  expression: '{stg_order_payments.processing_fee}'
+  description: Total processing fee in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total processing fee in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - sum of processing fee
+    - processing fee
+- name: average_processing_fee
+  type: avg
+  expression: '{stg_order_payments.processing_fee}'
+  description: Average processing fee per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average processing fee per order in US dollars. Computed from order payments (order grain).
+    synonyms:
+    - mean processing fee
+    - typical processing fee
+segments:
+- name: gift_only
+  expression: '{stg_order_payments.is_gift} = TRUE'
+  description: Only rows where is gift is true
+  ai_context:
+    synonyms:
+    - only gift
+- name: sales_channel_is_web
+  expression: '{stg_order_payments.sales_channel} = ''web'''
+  description: Only rows where sales channel is web
+  ai_context:
+    synonyms:
+    - web order payments
+- name: order_status_is_completed
+  expression: '{stg_order_payments.order_status} = ''completed'''
+  description: Only rows where order status is completed
+  ai_context:
+    synonyms:
+    - completed order payments

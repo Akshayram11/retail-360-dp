@@ -1,0 +1,268 @@
+kind: semantic
+name: raw_web_sessions
+depends_on: retail_bronze.web_sessions
+owner: akshaychametmdcio
+description: Raw web session records as loaded from the source system. Visits to the website and mobile app. One row per web session.
+tags:
+- bronze
+- marketing
+terms:
+- glossary.marketing
+ai_context:
+  instructions: 'Raw web session records as loaded from the source system. Visits to the website and mobile app. This is raw source data in the
+    marketing domain; grain: session_id. Refer to members as raw_web_sessions.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - web sessions
+  - web session
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many web sessions rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_web_sessions.record_count)
+
+      FROM raw_web_sessions;
+
+      '
+  - description: total page views by device type
+    format: sql
+    query: "SELECT\n  raw_web_sessions.device_type,\n  MEASURE(raw_web_sessions.total_page_views)\nFROM raw_web_sessions\nGROUP BY 1;\n"
+  - description: total page views by device type (REST API)
+    format: rest
+    query: '{"measures": ["raw_web_sessions.total_page_views"], "dimensions": ["raw_web_sessions.device_type"]}
+
+      '
+dimensions:
+- name: session_id
+  description: Unique identifier of the web session
+  tags:
+  - marketing
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - session id
+    - session key
+- name: customer_id
+  description: Signed-in customer
+  tags:
+  - marketing
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: campaign_id
+  description: Campaign that brought the visit
+  tags:
+  - marketing
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: session_date
+  description: Date of the visit
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - session date
+- name: device_type
+  description: 'Device used. One of: desktop, mobile, tablet'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - device type
+- name: traffic_source
+  description: 'Where the visit came from. One of: direct, search, social, email, referral, ads'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - traffic source
+- name: page_views
+  description: Pages viewed
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - page views
+- name: duration_seconds
+  description: Length of the visit in seconds
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - duration seconds
+- name: is_converted
+  description: True when the visit ended in an order
+  tags:
+  - marketing
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is converted
+- name: is_bounce
+  description: True when only one page was seen
+  tags:
+  - marketing
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is bounce
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_web_sessions.session_id}'
+  description: Number of web session rows
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of web session rows. Computed from web sessions (web session grain).
+    synonyms:
+    - how many web sessions
+    - count of web sessions
+- name: distinct_customers
+  type: count_distinct
+  expression: '{raw_web_sessions.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from web sessions (web session grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: distinct_campaigns
+  type: count_distinct
+  expression: '{raw_web_sessions.campaign_id}'
+  description: Number of different campaign values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different campaign values. Computed from web sessions (web session grain).
+    synonyms:
+    - unique campaign
+    - number of campaigns
+- name: total_page_views
+  type: sum
+  expression: '{raw_web_sessions.page_views}'
+  description: Total page views
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total page views. Computed from web sessions (web session grain).
+    synonyms:
+    - sum of page views
+    - page views
+- name: total_duration_seconds
+  type: sum
+  expression: '{raw_web_sessions.duration_seconds}'
+  description: Total duration seconds
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total duration seconds. Computed from web sessions (web session grain).
+    synonyms:
+    - sum of duration seconds
+    - duration seconds
+- name: converted_count
+  type: number
+  expression: SUM(CASE WHEN {raw_web_sessions.is_converted} THEN 1 ELSE 0 END)
+  description: Number of web session rows where is converted is true
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of web session rows where is converted is true. Computed from web sessions (web session grain).
+    synonyms:
+    - how many converted
+- name: converted_share
+  type: number
+  expression: AVG(CASE WHEN {raw_web_sessions.is_converted} THEN 1.0 ELSE 0.0 END)
+  description: Share of web session rows where is converted is true, from 0 to 1
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Share of web session rows where is converted is true, from 0 to 1. Computed from web sessions (web session grain).
+    synonyms:
+    - converted rate
+    - percentage converted
+- name: bounce_count
+  type: number
+  expression: SUM(CASE WHEN {raw_web_sessions.is_bounce} THEN 1 ELSE 0 END)
+  description: Number of web session rows where is bounce is true
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of web session rows where is bounce is true. Computed from web sessions (web session grain).
+    synonyms:
+    - how many bounce
+- name: bounce_share
+  type: number
+  expression: AVG(CASE WHEN {raw_web_sessions.is_bounce} THEN 1.0 ELSE 0.0 END)
+  description: Share of web session rows where is bounce is true, from 0 to 1
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Share of web session rows where is bounce is true, from 0 to 1. Computed from web sessions (web session grain).
+    synonyms:
+    - bounce rate
+    - percentage bounce
+segments:
+- name: converted_only
+  expression: '{raw_web_sessions.is_converted} = TRUE'
+  description: Only rows where is converted is true
+  ai_context:
+    synonyms:
+    - only converted
+- name: bounce_only
+  expression: '{raw_web_sessions.is_bounce} = TRUE'
+  description: Only rows where is bounce is true
+  ai_context:
+    synonyms:
+    - only bounce
+- name: device_type_is_desktop
+  expression: '{raw_web_sessions.device_type} = ''desktop'''
+  description: Only rows where device type is desktop
+  ai_context:
+    synonyms:
+    - desktop web sessions

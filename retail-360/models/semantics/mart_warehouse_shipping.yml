@@ -1,0 +1,174 @@
+kind: semantic
+name: mart_warehouse_shipping
+depends_on: retail_mart.warehouse_shipping
+owner: akshaychametmdcio
+description: Monthly shipping by warehouse. One row per warehouse and shipped month combination.
+tags:
+- mart
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Monthly shipping by warehouse. This is pre-summarised figures in the supply chain domain; grain: warehouse_id, shipped_month.
+    Refer to members as mart_warehouse_shipping.<member>. Use this for business questions.'
+  synonyms:
+  - warehouse shipping
+  - warehouse and shipped month combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many warehouse shipping rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_warehouse_shipping.record_count)
+
+      FROM mart_warehouse_shipping;
+
+      '
+dimensions:
+- name: warehouse_id
+  description: Warehouse that shipped it
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: shipped_month
+  description: First day of the month of shipped date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - shipped month
+- name: shipments
+  description: Number of shipments
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - shipments
+- name: shipping_cost
+  description: Cost paid to carriers, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping cost
+- name: avg_transit_days
+  description: Average days in transit
+  tags:
+  - supply_chain
+  - rate
+  ai_context:
+    synonyms:
+    - avg transit days
+- name: delayed
+  description: Shipments delivered late
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - delayed
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_warehouse_shipping.warehouse_id}'
+  description: Number of warehouse and shipped month combination rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of warehouse and shipped month combination rows. Computed from warehouse shipping (warehouse and shipped month combination
+      grain).
+    synonyms:
+    - how many warehouse shipping
+    - count of warehouse shipping
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{mart_warehouse_shipping.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from warehouse shipping (warehouse and shipped month combination grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: total_shipments
+  type: sum
+  expression: '{mart_warehouse_shipping.shipments}'
+  description: Total shipments
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total shipments. Computed from warehouse shipping (warehouse and shipped month combination grain).
+    synonyms:
+    - sum of shipments
+    - shipments
+- name: total_shipping_cost
+  type: sum
+  expression: '{mart_warehouse_shipping.shipping_cost}'
+  description: Total shipping cost in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total shipping cost in US dollars. Computed from warehouse shipping (warehouse and shipped month combination grain).
+    synonyms:
+    - sum of shipping cost
+    - shipping cost
+- name: average_shipping_cost
+  type: avg
+  expression: '{mart_warehouse_shipping.shipping_cost}'
+  description: Average shipping cost per warehouse and shipped month combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping cost per warehouse and shipped month combination in US dollars. Computed from warehouse shipping (warehouse
+      and shipped month combination grain).
+    synonyms:
+    - mean shipping cost
+    - typical shipping cost
+- name: average_avg_transit_days
+  type: avg
+  expression: '{mart_warehouse_shipping.avg_transit_days}'
+  description: Average avg transit days
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Average avg transit days. Computed from warehouse shipping (warehouse and shipped month combination grain).
+    synonyms:
+    - mean avg transit days
+- name: total_delayed
+  type: sum
+  expression: '{mart_warehouse_shipping.delayed}'
+  description: Total delayed
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total delayed. Computed from warehouse shipping (warehouse and shipped month combination grain).
+    synonyms:
+    - sum of delayed
+    - delayed

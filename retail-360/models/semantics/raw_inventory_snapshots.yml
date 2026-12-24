@@ -1,0 +1,207 @@
+kind: semantic
+name: raw_inventory_snapshots
+depends_on: retail_bronze.inventory_snapshots
+owner: akshaychametmdcio
+description: Raw stock snapshot records as loaded from the source system. Stock of a product in a warehouse on a date. One row per stock snapshot.
+tags:
+- bronze
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Raw stock snapshot records as loaded from the source system. Stock of a product in a warehouse on a date. This is raw source
+    data in the supply chain domain; grain: snapshot_id. Refer to members as raw_inventory_snapshots.<member>. Prefer the gold and mart models
+    for business questions.'
+  synonyms:
+  - inventory snapshots
+  - stock snapshot
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many inventory snapshots rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_inventory_snapshots.record_count)
+
+      FROM raw_inventory_snapshots;
+
+      '
+dimensions:
+- name: snapshot_id
+  description: Unique identifier of the stock snapshot
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - snapshot id
+    - snapshot key
+- name: product_id
+  description: Product counted
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: warehouse_id
+  description: Warehouse counted
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: snapshot_date
+  description: Date of the count
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - snapshot date
+- name: on_hand_quantity
+  description: Units physically in stock
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - on hand quantity
+- name: reserved_quantity
+  description: Units held for open orders
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - reserved quantity
+- name: reorder_point
+  description: Stock level at which to reorder
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - reorder point
+- name: stock_value
+  description: Value of the stock at cost, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - stock value
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_inventory_snapshots.snapshot_id}'
+  description: Number of stock snapshot rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of stock snapshot rows. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - how many inventory snapshots
+    - count of inventory snapshots
+- name: distinct_products
+  type: count_distinct
+  expression: '{raw_inventory_snapshots.product_id}'
+  description: Number of different product values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different product values. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - unique product
+    - number of products
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{raw_inventory_snapshots.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: total_on_hand_quantity
+  type: sum
+  expression: '{raw_inventory_snapshots.on_hand_quantity}'
+  description: Total on hand quantity
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total on hand quantity. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - sum of on hand quantity
+    - on hand quantity
+- name: total_reserved_quantity
+  type: sum
+  expression: '{raw_inventory_snapshots.reserved_quantity}'
+  description: Total reserved quantity
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total reserved quantity. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - sum of reserved quantity
+    - reserved quantity
+- name: total_reorder_point
+  type: sum
+  expression: '{raw_inventory_snapshots.reorder_point}'
+  description: Total reorder point
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total reorder point. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - sum of reorder point
+    - reorder point
+- name: total_stock_value
+  type: sum
+  expression: '{raw_inventory_snapshots.stock_value}'
+  description: Total stock value in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total stock value in US dollars. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - sum of stock value
+    - stock value
+- name: average_stock_value
+  type: avg
+  expression: '{raw_inventory_snapshots.stock_value}'
+  description: Average stock value per stock snapshot in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average stock value per stock snapshot in US dollars. Computed from inventory snapshots (stock snapshot grain).
+    synonyms:
+    - mean stock value
+    - typical stock value

@@ -1,0 +1,321 @@
+kind: semantic
+name: dim_campaign
+depends_on: retail_gold.dim_campaign
+owner: akshaychametmdcio
+description: 'Conformed campaign dimension: one row per campaign, used to slice every fact. One row per campaign.'
+tags:
+- gold
+- marketing
+terms:
+- glossary.marketing
+ai_context:
+  instructions: 'Conformed campaign dimension: one row per campaign, used to slice every fact. This is the conformed dimensions and facts to report
+    from in the marketing domain; grain: campaign_id. Refer to members as dim_campaign.<member>. Use this for business questions.'
+  synonyms:
+  - dim campaign
+  - campaign
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim campaign rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_campaign.record_count)
+
+      FROM dim_campaign;
+
+      '
+  - description: total budget amount by campaign channel
+    format: sql
+    query: "SELECT\n  dim_campaign.campaign_channel,\n  MEASURE(dim_campaign.total_budget_amount)\nFROM dim_campaign\nGROUP BY 1;\n"
+  - description: total budget amount by campaign channel (REST API)
+    format: rest
+    query: '{"measures": ["dim_campaign.total_budget_amount"], "dimensions": ["dim_campaign.campaign_channel"]}
+
+      '
+dimensions:
+- name: campaign_id
+  description: Unique identifier of the campaign
+  tags:
+  - marketing
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: campaign_name
+  description: Name of the campaign
+  tags:
+  - marketing
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign name
+- name: campaign_channel
+  description: 'Marketing channel. One of: search, social, email, display, affiliate, tv'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign channel
+- name: objective
+  description: 'What the campaign aims for. One of: acquisition, retention, clearance, awareness'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - objective
+- name: start_date
+  description: First day of the campaign
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - start date
+- name: budget_amount
+  description: Planned spend, in US dollars
+  tags:
+  - marketing
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - budget amount
+- name: spend_amount
+  description: Actual spend, in US dollars
+  tags:
+  - marketing
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - spend amount
+- name: impressions
+  description: Times the adverts were shown
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - impressions
+- name: clicks
+  description: Clicks on the adverts
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - clicks
+- name: start_month
+  description: First day of the month of start date
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - start month
+- name: start_weekday
+  description: Day of week of start date
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - start weekday
+- name: budget_amount_band
+  description: 'Size band of budget amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - budget amount band
+- name: click_through_pct
+  description: Clicks as a percent of impressions
+  tags:
+  - marketing
+  - rate
+  ai_context:
+    synonyms:
+    - click through pct
+- name: is_over_budget
+  description: True when spend exceeded the budget
+  tags:
+  - marketing
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is over budget
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_campaign.campaign_id}'
+  description: Number of campaign rows
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of campaign rows. Computed from dim campaign (campaign grain).
+    synonyms:
+    - how many dim campaign
+    - count of dim campaign
+- name: total_budget_amount
+  type: sum
+  expression: '{dim_campaign.budget_amount}'
+  description: Total budget amount in US dollars
+  tags:
+  - money
+  - marketing
+  ai_context:
+    instructions: Total budget amount in US dollars. Computed from dim campaign (campaign grain).
+    synonyms:
+    - sum of budget amount
+    - budget amount
+- name: average_budget_amount
+  type: avg
+  expression: '{dim_campaign.budget_amount}'
+  description: Average budget amount per campaign in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average budget amount per campaign in US dollars. Computed from dim campaign (campaign grain).
+    synonyms:
+    - mean budget amount
+    - typical budget amount
+- name: total_spend_amount
+  type: sum
+  expression: '{dim_campaign.spend_amount}'
+  description: Total spend amount in US dollars
+  tags:
+  - money
+  - marketing
+  ai_context:
+    instructions: Total spend amount in US dollars. Computed from dim campaign (campaign grain).
+    synonyms:
+    - sum of spend amount
+    - spend amount
+- name: average_spend_amount
+  type: avg
+  expression: '{dim_campaign.spend_amount}'
+  description: Average spend amount per campaign in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average spend amount per campaign in US dollars. Computed from dim campaign (campaign grain).
+    synonyms:
+    - mean spend amount
+    - typical spend amount
+- name: total_impressions
+  type: sum
+  expression: '{dim_campaign.impressions}'
+  description: Total impressions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total impressions. Computed from dim campaign (campaign grain).
+    synonyms:
+    - sum of impressions
+    - impressions
+- name: total_clicks
+  type: sum
+  expression: '{dim_campaign.clicks}'
+  description: Total clicks
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total clicks. Computed from dim campaign (campaign grain).
+    synonyms:
+    - sum of clicks
+    - clicks
+- name: average_click_through_pct
+  type: avg
+  expression: '{dim_campaign.click_through_pct}'
+  description: Average click through pct
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Average click through pct. Computed from dim campaign (campaign grain).
+    synonyms:
+    - mean click through pct
+- name: over_budget_count
+  type: number
+  expression: SUM(CASE WHEN {dim_campaign.is_over_budget} THEN 1 ELSE 0 END)
+  description: Number of campaign rows where is over budget is true
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of campaign rows where is over budget is true. Computed from dim campaign (campaign grain).
+    synonyms:
+    - how many over budget
+- name: over_budget_share
+  type: number
+  expression: AVG(CASE WHEN {dim_campaign.is_over_budget} THEN 1.0 ELSE 0.0 END)
+  description: Share of campaign rows where is over budget is true, from 0 to 1
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Share of campaign rows where is over budget is true, from 0 to 1. Computed from dim campaign (campaign grain).
+    synonyms:
+    - over budget rate
+    - percentage over budget
+segments:
+- name: over_budget_only
+  expression: '{dim_campaign.is_over_budget} = TRUE'
+  description: Only rows where is over budget is true
+  ai_context:
+    synonyms:
+    - only over budget
+- name: campaign_channel_is_search
+  expression: '{dim_campaign.campaign_channel} = ''search'''
+  description: Only rows where campaign channel is search
+  ai_context:
+    synonyms:
+    - search dim campaign
+- name: objective_is_acquisition
+  expression: '{dim_campaign.objective} = ''acquisition'''
+  description: Only rows where objective is acquisition
+  ai_context:
+    synonyms:
+    - acquisition dim campaign

@@ -1,0 +1,197 @@
+kind: semantic
+name: raw_employees
+depends_on: retail_bronze.employees
+owner: akshaychametmdcio
+description: Raw employee records as loaded from the source system. Retail staff. One row per employee.
+tags:
+- bronze
+- people
+terms:
+- glossary.people
+ai_context:
+  instructions: 'Raw employee records as loaded from the source system. Retail staff. This is raw source data in the people domain; grain: employee_id.
+    Refer to members as raw_employees.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - employees
+  - employee
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many employees rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_employees.record_count)
+
+      FROM raw_employees;
+
+      '
+  - description: total monthly salary by job role
+    format: sql
+    query: "SELECT\n  raw_employees.job_role,\n  MEASURE(raw_employees.total_monthly_salary)\nFROM raw_employees\nGROUP BY 1;\n"
+  - description: total monthly salary by job role (REST API)
+    format: rest
+    query: '{"measures": ["raw_employees.total_monthly_salary"], "dimensions": ["raw_employees.job_role"]}
+
+      '
+dimensions:
+- name: employee_id
+  description: Unique identifier of the employee
+  tags:
+  - people
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - employee id
+    - employee key
+- name: employee_name
+  description: Synthetic name of the employee
+  tags:
+  - people
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - employee name
+- name: store_id
+  description: Store the employee works in
+  tags:
+  - people
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - store id
+    - store key
+- name: job_role
+  description: 'Role of the employee. One of: associate, cashier, supervisor, manager, support_agent'
+  tags:
+  - people
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - job role
+- name: hire_date
+  description: Date the employee was hired
+  tags:
+  - people
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - hire date
+- name: monthly_salary
+  description: Monthly gross salary, in US dollars
+  tags:
+  - people
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - monthly salary
+- name: is_active_employee
+  description: True while employed
+  tags:
+  - people
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is active employee
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_employees.employee_id}'
+  description: Number of employee rows
+  tags:
+  - count
+  - people
+  ai_context:
+    instructions: Number of employee rows. Computed from employees (employee grain).
+    synonyms:
+    - how many employees
+    - count of employees
+- name: distinct_stores
+  type: count_distinct
+  expression: '{raw_employees.store_id}'
+  description: Number of different store values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different store values. Computed from employees (employee grain).
+    synonyms:
+    - unique store
+    - number of stores
+- name: total_monthly_salary
+  type: sum
+  expression: '{raw_employees.monthly_salary}'
+  description: Total monthly salary in US dollars
+  tags:
+  - money
+  - people
+  ai_context:
+    instructions: Total monthly salary in US dollars. Computed from employees (employee grain).
+    synonyms:
+    - sum of monthly salary
+    - monthly salary
+- name: average_monthly_salary
+  type: avg
+  expression: '{raw_employees.monthly_salary}'
+  description: Average monthly salary per employee in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average monthly salary per employee in US dollars. Computed from employees (employee grain).
+    synonyms:
+    - mean monthly salary
+    - typical monthly salary
+- name: active_employee_count
+  type: number
+  expression: SUM(CASE WHEN {raw_employees.is_active_employee} THEN 1 ELSE 0 END)
+  description: Number of employee rows where is active employee is true
+  tags:
+  - count
+  - people
+  ai_context:
+    instructions: Number of employee rows where is active employee is true. Computed from employees (employee grain).
+    synonyms:
+    - how many active employee
+- name: active_employee_share
+  type: number
+  expression: AVG(CASE WHEN {raw_employees.is_active_employee} THEN 1.0 ELSE 0.0 END)
+  description: Share of employee rows where is active employee is true, from 0 to 1
+  tags:
+  - ratio
+  - people
+  ai_context:
+    instructions: Share of employee rows where is active employee is true, from 0 to 1. Computed from employees (employee grain).
+    synonyms:
+    - active employee rate
+    - percentage active employee
+segments:
+- name: active_employee_only
+  expression: '{raw_employees.is_active_employee} = TRUE'
+  description: Only rows where is active employee is true
+  ai_context:
+    synonyms:
+    - only active employee
+- name: job_role_is_associate
+  expression: '{raw_employees.job_role} = ''associate'''
+  description: Only rows where job role is associate
+  ai_context:
+    synonyms:
+    - associate employees

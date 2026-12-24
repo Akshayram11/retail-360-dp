@@ -1,0 +1,149 @@
+kind: semantic
+name: raw_addresses
+depends_on: retail_bronze.addresses
+owner: akshaychametmdcio
+description: Raw address records as loaded from the source system. Primary delivery address of each customer. One row per address.
+tags:
+- bronze
+- customer
+terms:
+- glossary.customer
+ai_context:
+  instructions: 'Raw address records as loaded from the source system. Primary delivery address of each customer. This is raw source data in the
+    customer domain; grain: address_id. Refer to members as raw_addresses.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - addresses
+  - address
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many addresses rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_addresses.record_count)
+
+      FROM raw_addresses;
+
+      '
+dimensions:
+- name: address_id
+  description: Unique identifier of the address
+  tags:
+  - customer
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - address id
+    - address key
+- name: customer_id
+  description: Customer the address belongs to
+  tags:
+  - customer
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: city
+  description: 'City of the address. One of: Austin, Pune, Berlin, London, Toronto, Sydney, Tokyo, Madrid'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - city
+- name: address_type
+  description: 'Kind of dwelling. One of: home, office, pickup_point'
+  tags:
+  - customer
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - address type
+- name: is_remote_area
+  description: True when delivery needs a surcharge
+  tags:
+  - customer
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is remote area
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_addresses.address_id}'
+  description: Number of address rows
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of address rows. Computed from addresses (address grain).
+    synonyms:
+    - how many addresses
+    - count of addresses
+- name: distinct_customers
+  type: count_distinct
+  expression: '{raw_addresses.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from addresses (address grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: remote_area_count
+  type: number
+  expression: SUM(CASE WHEN {raw_addresses.is_remote_area} THEN 1 ELSE 0 END)
+  description: Number of address rows where is remote area is true
+  tags:
+  - count
+  - customer
+  ai_context:
+    instructions: Number of address rows where is remote area is true. Computed from addresses (address grain).
+    synonyms:
+    - how many remote area
+- name: remote_area_share
+  type: number
+  expression: AVG(CASE WHEN {raw_addresses.is_remote_area} THEN 1.0 ELSE 0.0 END)
+  description: Share of address rows where is remote area is true, from 0 to 1
+  tags:
+  - ratio
+  - customer
+  ai_context:
+    instructions: Share of address rows where is remote area is true, from 0 to 1. Computed from addresses (address grain).
+    synonyms:
+    - remote area rate
+    - percentage remote area
+segments:
+- name: remote_area_only
+  expression: '{raw_addresses.is_remote_area} = TRUE'
+  description: Only rows where is remote area is true
+  ai_context:
+    synonyms:
+    - only remote area
+- name: city_is_Austin
+  expression: '{raw_addresses.city} = ''Austin'''
+  description: Only rows where city is Austin
+  ai_context:
+    synonyms:
+    - Austin addresses
+- name: address_type_is_home
+  expression: '{raw_addresses.address_type} = ''home'''
+  description: Only rows where address type is home
+  ai_context:
+    synonyms:
+    - home addresses

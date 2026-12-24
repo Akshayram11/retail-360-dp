@@ -1,0 +1,473 @@
+kind: semantic
+name: stg_product_catalog
+depends_on: retail_silver.product_catalog
+owner: akshaychametmdcio
+description: The full product catalogue with category, brand and supplier. One row per product.
+tags:
+- silver
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'The full product catalogue with category, brand and supplier. This is cleaned, joinable data in the merchandising domain; grain:
+    product_id. Refer to members as stg_product_catalog.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - product catalog
+  - product
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many product catalog rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_product_catalog.record_count)
+
+      FROM stg_product_catalog;
+
+      '
+  - description: total list price by launch weekday
+    format: sql
+    query: "SELECT\n  stg_product_catalog.launch_weekday,\n  MEASURE(stg_product_catalog.total_list_price)\nFROM stg_product_catalog\nGROUP BY\
+      \ 1;\n"
+  - description: total list price by launch weekday (REST API)
+    format: rest
+    query: '{"measures": ["stg_product_catalog.total_list_price"], "dimensions": ["stg_product_catalog.launch_weekday"]}
+
+      '
+dimensions:
+- name: product_id
+  description: Unique identifier of the product
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: product_name
+  description: Display name of the product
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - product name
+- name: category_id
+  description: Category of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: brand_id
+  description: Brand of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: supplier_id
+  description: Main supplier of the product
+  tags:
+  - merchandising
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: list_price
+  description: Recommended selling price, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - list price
+- name: unit_cost
+  description: Cost to buy one unit, in US dollars
+  tags:
+  - merchandising
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - unit cost
+- name: weight_grams
+  description: Shipping weight in grams
+  tags:
+  - merchandising
+  - qty
+  ai_context:
+    synonyms:
+    - weight grams
+- name: launch_date
+  description: Date the product was first sold
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch date
+- name: is_discontinued
+  description: True when no longer replenished
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is discontinued
+- name: launch_month
+  description: First day of the month of launch date
+  tags:
+  - merchandising
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - launch month
+- name: launch_weekday
+  description: Day of week of launch date
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - launch weekday
+- name: list_price_band
+  description: 'Size band of list price: low under 50, medium under 500, high otherwise'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - list price band
+- name: category_name
+  description: Display name of the category (from the category)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - category name
+- name: department
+  description: 'Department the category belongs to. One of: electronics, home, apparel, grocery, beauty, sports (from the category)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - department
+- name: brand_name
+  description: Display name of the brand (from the brand)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand name
+- name: brand_tier
+  description: 'Positioning of the brand. One of: value, mid, premium, luxury (from the brand)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand tier
+- name: supplier_country
+  description: 'Country the supplier ships from. One of: US, IN, DE, CN, VN, MX (from the supplier)'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier country
+- name: target_margin_pct
+  description: Gross margin the category is planned to earn, in percent (from the category)
+  tags:
+  - merchandising
+  - rate
+  ai_context:
+    synonyms:
+    - target margin pct
+- name: is_private_label
+  description: True for the retailer's own brand (from the brand)
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is private label
+- name: supplier_name
+  description: Legal name of the supplier (from the supplier)
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier name
+- name: is_preferred
+  description: True for preferred suppliers (from the supplier)
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is preferred
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_product_catalog.product_id}'
+  description: Number of product rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows. Computed from product catalog (product grain).
+    synonyms:
+    - how many product catalog
+    - count of product catalog
+- name: distinct_categorys
+  type: count_distinct
+  expression: '{stg_product_catalog.category_id}'
+  description: Number of different category values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different category values. Computed from product catalog (product grain).
+    synonyms:
+    - unique category
+    - number of categorys
+- name: distinct_brands
+  type: count_distinct
+  expression: '{stg_product_catalog.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from product catalog (product grain).
+    synonyms:
+    - unique brand
+    - number of brands
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{stg_product_catalog.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from product catalog (product grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: total_list_price
+  type: sum
+  expression: '{stg_product_catalog.list_price}'
+  description: Total list price in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total list price in US dollars. Computed from product catalog (product grain).
+    synonyms:
+    - sum of list price
+    - list price
+- name: average_list_price
+  type: avg
+  expression: '{stg_product_catalog.list_price}'
+  description: Average list price per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average list price per product in US dollars. Computed from product catalog (product grain).
+    synonyms:
+    - mean list price
+    - typical list price
+- name: total_unit_cost
+  type: sum
+  expression: '{stg_product_catalog.unit_cost}'
+  description: Total unit cost in US dollars
+  tags:
+  - money
+  - merchandising
+  ai_context:
+    instructions: Total unit cost in US dollars. Computed from product catalog (product grain).
+    synonyms:
+    - sum of unit cost
+    - unit cost
+- name: average_unit_cost
+  type: avg
+  expression: '{stg_product_catalog.unit_cost}'
+  description: Average unit cost per product in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit cost per product in US dollars. Computed from product catalog (product grain).
+    synonyms:
+    - mean unit cost
+    - typical unit cost
+- name: total_weight_grams
+  type: sum
+  expression: '{stg_product_catalog.weight_grams}'
+  description: Total weight grams
+  tags:
+  - volume
+  - merchandising
+  ai_context:
+    instructions: Total weight grams. Computed from product catalog (product grain).
+    synonyms:
+    - sum of weight grams
+    - weight grams
+- name: discontinued_count
+  type: number
+  expression: SUM(CASE WHEN {stg_product_catalog.is_discontinued} THEN 1 ELSE 0 END)
+  description: Number of product rows where is discontinued is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is discontinued is true. Computed from product catalog (product grain).
+    synonyms:
+    - how many discontinued
+- name: discontinued_share
+  type: number
+  expression: AVG(CASE WHEN {stg_product_catalog.is_discontinued} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is discontinued is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is discontinued is true, from 0 to 1. Computed from product catalog (product grain).
+    synonyms:
+    - discontinued rate
+    - percentage discontinued
+- name: average_target_margin_pct
+  type: avg
+  expression: '{stg_product_catalog.target_margin_pct}'
+  description: Average target margin pct
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Average target margin pct. Computed from product catalog (product grain).
+    synonyms:
+    - mean target margin pct
+- name: private_label_count
+  type: number
+  expression: SUM(CASE WHEN {stg_product_catalog.is_private_label} THEN 1 ELSE 0 END)
+  description: Number of product rows where is private label is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is private label is true. Computed from product catalog (product grain).
+    synonyms:
+    - how many private label
+- name: private_label_share
+  type: number
+  expression: AVG(CASE WHEN {stg_product_catalog.is_private_label} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is private label is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is private label is true, from 0 to 1. Computed from product catalog (product grain).
+    synonyms:
+    - private label rate
+    - percentage private label
+- name: preferred_count
+  type: number
+  expression: SUM(CASE WHEN {stg_product_catalog.is_preferred} THEN 1 ELSE 0 END)
+  description: Number of product rows where is preferred is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of product rows where is preferred is true. Computed from product catalog (product grain).
+    synonyms:
+    - how many preferred
+- name: preferred_share
+  type: number
+  expression: AVG(CASE WHEN {stg_product_catalog.is_preferred} THEN 1.0 ELSE 0.0 END)
+  description: Share of product rows where is preferred is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of product rows where is preferred is true, from 0 to 1. Computed from product catalog (product grain).
+    synonyms:
+    - preferred rate
+    - percentage preferred
+segments:
+- name: discontinued_only
+  expression: '{stg_product_catalog.is_discontinued} = TRUE'
+  description: Only rows where is discontinued is true
+  ai_context:
+    synonyms:
+    - only discontinued
+- name: private_label_only
+  expression: '{stg_product_catalog.is_private_label} = TRUE'
+  description: Only rows where is private label is true
+  ai_context:
+    synonyms:
+    - only private label
+- name: preferred_only
+  expression: '{stg_product_catalog.is_preferred} = TRUE'
+  description: Only rows where is preferred is true
+  ai_context:
+    synonyms:
+    - only preferred

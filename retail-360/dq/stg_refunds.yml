@@ -1,0 +1,27 @@
+kind: dq
+name: stg_refunds_dq
+depends_on: retail_silver.refunds
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_refunds_has_rows
+    dimension: completeness
+    description: retail_silver.refunds is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: refund_id
+  meta:
+    name: stg_refunds_refund_id_not_null
+    dimension: completeness
+    description: refund_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: refund_id
+  meta:
+    name: stg_refunds_refund_id_unique
+    dimension: uniqueness
+    description: refund_id is the grain
+profiles:
+- refund_reason
+- refund_amount
+- refund_weekday

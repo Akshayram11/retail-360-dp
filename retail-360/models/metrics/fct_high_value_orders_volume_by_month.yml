@@ -1,0 +1,26 @@
+kind: metric
+name: fct_high_value_orders_volume_by_month
+measure: fct_high_value_orders.record_count
+ts: fct_high_value_orders.order_month
+granularity: month
+description: Number of order rows, month by month, for fct high value orders.
+owner: akshaychametmdcio
+dimensions:
+- name: sales_channel
+  ref: fct_high_value_orders.sales_channel
+- name: order_status
+  ref: fct_high_value_orders.order_status
+- name: gross_amount_band
+  ref: fct_high_value_orders.gross_amount_band
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of record count from fct_high_value_orders.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

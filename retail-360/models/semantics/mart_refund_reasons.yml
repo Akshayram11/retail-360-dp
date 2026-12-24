@@ -1,0 +1,157 @@
+kind: semantic
+name: mart_refund_reasons
+depends_on: retail_mart.refund_reasons
+owner: akshaychametmdcio
+description: Monthly refunds by reason. One row per refund month and refund reason combination.
+tags:
+- mart
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Monthly refunds by reason. This is pre-summarised figures in the finance domain; grain: refund_month, refund_reason. Refer to
+    members as mart_refund_reasons.<member>. Use this for business questions.'
+  synonyms:
+  - refund reasons
+  - refund month and refund reason combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many refund reasons rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_refund_reasons.record_count)
+
+      FROM mart_refund_reasons;
+
+      '
+  - description: total refunds by refund reason
+    format: sql
+    query: "SELECT\n  mart_refund_reasons.refund_reason,\n  MEASURE(mart_refund_reasons.total_refunds)\nFROM mart_refund_reasons\nGROUP BY 1;\n"
+  - description: total refunds by refund reason (REST API)
+    format: rest
+    query: '{"measures": ["mart_refund_reasons.total_refunds"], "dimensions": ["mart_refund_reasons.refund_reason"]}
+
+      '
+dimensions:
+- name: refund_month
+  description: First day of the month of refund date
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - refund month
+- name: refund_reason
+  description: 'Why the money was returned. One of: damaged, not_as_described, late_delivery, changed_mind, duplicate_charge'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - refund reason
+- name: refunds
+  description: Number of refunds
+  tags:
+  - finance
+  - qty
+  ai_context:
+    synonyms:
+    - refunds
+- name: refunded_value
+  description: Amount refunded, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - refunded value
+- name: full_refunds
+  description: Full refunds
+  tags:
+  - finance
+  - qty
+  ai_context:
+    synonyms:
+    - full refunds
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_refund_reasons.refund_month}'
+  description: Number of refund month and refund reason combination rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of refund month and refund reason combination rows. Computed from refund reasons (refund month and refund reason combination
+      grain).
+    synonyms:
+    - how many refund reasons
+    - count of refund reasons
+- name: total_refunds
+  type: sum
+  expression: '{mart_refund_reasons.refunds}'
+  description: Total refunds
+  tags:
+  - volume
+  - finance
+  ai_context:
+    instructions: Total refunds. Computed from refund reasons (refund month and refund reason combination grain).
+    synonyms:
+    - sum of refunds
+    - refunds
+- name: total_refunded_value
+  type: sum
+  expression: '{mart_refund_reasons.refunded_value}'
+  description: Total refunded value in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total refunded value in US dollars. Computed from refund reasons (refund month and refund reason combination grain).
+    synonyms:
+    - sum of refunded value
+    - refunded value
+- name: average_refunded_value
+  type: avg
+  expression: '{mart_refund_reasons.refunded_value}'
+  description: Average refunded value per refund month and refund reason combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average refunded value per refund month and refund reason combination in US dollars. Computed from refund reasons (refund month
+      and refund reason combination grain).
+    synonyms:
+    - mean refunded value
+    - typical refunded value
+- name: total_full_refunds
+  type: sum
+  expression: '{mart_refund_reasons.full_refunds}'
+  description: Total full refunds
+  tags:
+  - volume
+  - finance
+  ai_context:
+    instructions: Total full refunds. Computed from refund reasons (refund month and refund reason combination grain).
+    synonyms:
+    - sum of full refunds
+    - full refunds
+segments:
+- name: refund_reason_is_damaged
+  expression: '{mart_refund_reasons.refund_reason} = ''damaged'''
+  description: Only rows where refund reason is damaged
+  ai_context:
+    synonyms:
+    - damaged refund reasons

@@ -1,0 +1,27 @@
+kind: dq
+name: raw_returns_dq
+depends_on: retail_bronze.returns
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_returns_has_rows
+    dimension: completeness
+    description: retail_bronze.returns is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: return_id
+  meta:
+    name: raw_returns_return_id_not_null
+    dimension: completeness
+    description: return_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: return_id
+  meta:
+    name: raw_returns_return_id_unique
+    dimension: uniqueness
+    description: return_id is the grain
+profiles:
+- return_condition
+- returned_quantity
+- restocking_cost

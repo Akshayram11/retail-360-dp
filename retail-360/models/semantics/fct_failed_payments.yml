@@ -1,0 +1,315 @@
+kind: semantic
+name: fct_failed_payments
+depends_on: retail_gold.fct_failed_payments
+owner: akshaychametmdcio
+description: Payment attempts that failed. One row per payment.
+tags:
+- gold
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Payment attempts that failed. This is the conformed dimensions and facts to report from in the finance domain; grain: payment_id.
+    Refer to members as fct_failed_payments.<member>. Use this for business questions.'
+  synonyms:
+  - fct failed payments
+  - payment
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many fct failed payments rows are there
+    format: sql
+    query: 'SELECT MEASURE(fct_failed_payments.record_count)
+
+      FROM fct_failed_payments;
+
+      '
+  - description: total paid amount by payment method
+    format: sql
+    query: "SELECT\n  fct_failed_payments.payment_method,\n  MEASURE(fct_failed_payments.total_paid_amount)\nFROM fct_failed_payments\nGROUP BY\
+      \ 1;\n"
+  - description: total paid amount by payment method (REST API)
+    format: rest
+    query: '{"measures": ["fct_failed_payments.total_paid_amount"], "dimensions": ["fct_failed_payments.payment_method"]}
+
+      '
+dimensions:
+- name: payment_id
+  description: Unique identifier of the payment
+  tags:
+  - finance
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - payment id
+    - payment key
+- name: order_id
+  description: Order paid for
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: payment_date
+  description: Date of the payment
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - payment date
+- name: payment_method
+  description: 'Instrument used. One of: card, upi, wallet, net_banking, cash_on_delivery, gift_card'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment method
+- name: payment_status
+  description: 'Outcome of the payment. One of: captured, captured, captured, captured, failed, pending'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment status
+- name: paid_amount
+  description: Amount paid, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - paid amount
+- name: processing_fee
+  description: Fee charged by the payment provider, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - processing fee
+- name: payment_month
+  description: First day of the month of payment date
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - payment month
+- name: payment_weekday
+  description: Day of week of payment date
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment weekday
+- name: paid_amount_band
+  description: 'Size band of paid amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - paid amount band
+- name: customer_id
+  description: Customer who placed the order (from the order)
+  tags:
+  - finance
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone (from the order)'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+- name: is_failed
+  description: True when the payment failed
+  tags:
+  - finance
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is failed
+measures:
+- name: record_count
+  type: count
+  expression: '{fct_failed_payments.payment_id}'
+  description: Number of payment rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of payment rows. Computed from fct failed payments (payment grain).
+    synonyms:
+    - how many fct failed payments
+    - count of fct failed payments
+- name: distinct_orders
+  type: count_distinct
+  expression: '{fct_failed_payments.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from fct failed payments (payment grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: total_paid_amount
+  type: sum
+  expression: '{fct_failed_payments.paid_amount}'
+  description: Total paid amount in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total paid amount in US dollars. Computed from fct failed payments (payment grain).
+    synonyms:
+    - sum of paid amount
+    - paid amount
+- name: average_paid_amount
+  type: avg
+  expression: '{fct_failed_payments.paid_amount}'
+  description: Average paid amount per payment in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average paid amount per payment in US dollars. Computed from fct failed payments (payment grain).
+    synonyms:
+    - mean paid amount
+    - typical paid amount
+- name: total_processing_fee
+  type: sum
+  expression: '{fct_failed_payments.processing_fee}'
+  description: Total processing fee in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total processing fee in US dollars. Computed from fct failed payments (payment grain).
+    synonyms:
+    - sum of processing fee
+    - processing fee
+- name: average_processing_fee
+  type: avg
+  expression: '{fct_failed_payments.processing_fee}'
+  description: Average processing fee per payment in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average processing fee per payment in US dollars. Computed from fct failed payments (payment grain).
+    synonyms:
+    - mean processing fee
+    - typical processing fee
+- name: distinct_customers
+  type: count_distinct
+  expression: '{fct_failed_payments.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from fct failed payments (payment grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: failed_count
+  type: number
+  expression: SUM(CASE WHEN {fct_failed_payments.is_failed} THEN 1 ELSE 0 END)
+  description: Number of payment rows where is failed is true
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of payment rows where is failed is true. Computed from fct failed payments (payment grain).
+    synonyms:
+    - how many failed
+- name: failed_share
+  type: number
+  expression: AVG(CASE WHEN {fct_failed_payments.is_failed} THEN 1.0 ELSE 0.0 END)
+  description: Share of payment rows where is failed is true, from 0 to 1
+  tags:
+  - ratio
+  - finance
+  ai_context:
+    instructions: Share of payment rows where is failed is true, from 0 to 1. Computed from fct failed payments (payment grain).
+    synonyms:
+    - failed rate
+    - percentage failed
+segments:
+- name: failed_only
+  expression: '{fct_failed_payments.is_failed} = TRUE'
+  description: Only rows where is failed is true
+  ai_context:
+    synonyms:
+    - only failed
+- name: payment_method_is_card
+  expression: '{fct_failed_payments.payment_method} = ''card'''
+  description: Only rows where payment method is card
+  ai_context:
+    synonyms:
+    - card fct failed payments
+- name: payment_status_is_captured
+  expression: '{fct_failed_payments.payment_status} = ''captured'''
+  description: Only rows where payment status is captured
+  ai_context:
+    synonyms:
+    - captured fct failed payments
+joins:
+- name: dim_customer
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to dim_customer for attributes of the customer.

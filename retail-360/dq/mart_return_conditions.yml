@@ -1,0 +1,27 @@
+kind: dq
+name: mart_return_conditions_dq
+depends_on: retail_mart.return_conditions
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_return_conditions_has_rows
+    dimension: completeness
+    description: retail_mart.return_conditions is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: return_month
+  meta:
+    name: mart_return_conditions_return_month_not_null
+    dimension: completeness
+    description: return_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: return_condition
+  meta:
+    name: mart_return_conditions_return_condition_not_null
+    dimension: completeness
+    description: return_condition is always set
+profiles:
+- return_condition
+- returns
+- returned_units

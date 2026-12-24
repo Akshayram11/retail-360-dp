@@ -1,0 +1,186 @@
+kind: semantic
+name: dim_warehouse
+depends_on: retail_gold.dim_warehouse
+owner: akshaychametmdcio
+description: 'Conformed warehouse dimension: one row per warehouse, used to slice every fact. One row per warehouse.'
+tags:
+- gold
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Conformed warehouse dimension: one row per warehouse, used to slice every fact. This is the conformed dimensions and facts to
+    report from in the supply chain domain; grain: warehouse_id. Refer to members as dim_warehouse.<member>. Use this for business questions.'
+  synonyms:
+  - dim warehouse
+  - warehouse
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim warehouse rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_warehouse.record_count)
+
+      FROM dim_warehouse;
+
+      '
+  - description: total capacity units by warehouse region
+    format: sql
+    query: "SELECT\n  dim_warehouse.warehouse_region,\n  MEASURE(dim_warehouse.total_capacity_units)\nFROM dim_warehouse\nGROUP BY 1;\n"
+  - description: total capacity units by warehouse region (REST API)
+    format: rest
+    query: '{"measures": ["dim_warehouse.total_capacity_units"], "dimensions": ["dim_warehouse.warehouse_region"]}
+
+      '
+dimensions:
+- name: warehouse_id
+  description: Unique identifier of the warehouse
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: warehouse_name
+  description: Display name of the warehouse
+  tags:
+  - supply_chain
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse name
+- name: warehouse_region
+  description: 'Sales region served. One of: north, south, east, west, central'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse region
+- name: capacity_units
+  description: Storage capacity in units
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - capacity units
+- name: is_automated
+  description: True when picking is automated
+  tags:
+  - supply_chain
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is automated
+- name: opened_date
+  description: Date the warehouse opened
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened date
+- name: opened_month
+  description: First day of the month of opened date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - opened month
+- name: opened_weekday
+  description: Day of week of opened date
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - opened weekday
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_warehouse.warehouse_id}'
+  description: Number of warehouse rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of warehouse rows. Computed from dim warehouse (warehouse grain).
+    synonyms:
+    - how many dim warehouse
+    - count of dim warehouse
+- name: total_capacity_units
+  type: sum
+  expression: '{dim_warehouse.capacity_units}'
+  description: Total capacity units
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total capacity units. Computed from dim warehouse (warehouse grain).
+    synonyms:
+    - sum of capacity units
+    - capacity units
+- name: automated_count
+  type: number
+  expression: SUM(CASE WHEN {dim_warehouse.is_automated} THEN 1 ELSE 0 END)
+  description: Number of warehouse rows where is automated is true
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of warehouse rows where is automated is true. Computed from dim warehouse (warehouse grain).
+    synonyms:
+    - how many automated
+- name: automated_share
+  type: number
+  expression: AVG(CASE WHEN {dim_warehouse.is_automated} THEN 1.0 ELSE 0.0 END)
+  description: Share of warehouse rows where is automated is true, from 0 to 1
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Share of warehouse rows where is automated is true, from 0 to 1. Computed from dim warehouse (warehouse grain).
+    synonyms:
+    - automated rate
+    - percentage automated
+segments:
+- name: automated_only
+  expression: '{dim_warehouse.is_automated} = TRUE'
+  description: Only rows where is automated is true
+  ai_context:
+    synonyms:
+    - only automated
+- name: warehouse_region_is_north
+  expression: '{dim_warehouse.warehouse_region} = ''north'''
+  description: Only rows where warehouse region is north
+  ai_context:
+    synonyms:
+    - north dim warehouse

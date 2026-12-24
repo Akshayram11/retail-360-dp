@@ -1,0 +1,357 @@
+kind: semantic
+name: stg_order_items
+depends_on: retail_silver.order_items
+owner: akshaychametmdcio
+description: 'Cleaned order line records with calendar columns, value bands and related attributes. Lines of each order: one product and its quantity.
+  One row per order line.'
+tags:
+- silver
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Cleaned order line records with calendar columns, value bands and related attributes. Lines of each order: one product and its
+    quantity. This is cleaned, joinable data in the sales domain; grain: order_item_id. Refer to members as stg_order_items.<member>. Prefer the
+    gold and mart models for business questions.'
+  synonyms:
+  - order items
+  - order line
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many order items rows are there
+    format: sql
+    query: 'SELECT MEASURE(stg_order_items.record_count)
+
+      FROM stg_order_items;
+
+      '
+  - description: total quantity by unit price band
+    format: sql
+    query: "SELECT\n  stg_order_items.unit_price_band,\n  MEASURE(stg_order_items.total_quantity)\nFROM stg_order_items\nGROUP BY 1;\n"
+  - description: total quantity by unit price band (REST API)
+    format: rest
+    query: '{"measures": ["stg_order_items.total_quantity"], "dimensions": ["stg_order_items.unit_price_band"]}
+
+      '
+dimensions:
+- name: order_item_id
+  description: Unique identifier of the order line
+  tags:
+  - sales
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order item id
+    - order item key
+- name: order_id
+  description: Order the line belongs to
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: product_id
+  description: Product ordered
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: quantity
+  description: Units of the product ordered
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - quantity
+- name: unit_price
+  description: Selling price of one unit, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - unit price
+- name: line_discount
+  description: Discount on the line, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - line discount
+- name: is_promotional
+  description: True when sold on promotion
+  tags:
+  - sales
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is promotional
+- name: unit_price_band
+  description: 'Size band of unit price: low under 50, medium under 500, high otherwise'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - unit price band
+- name: customer_id
+  description: Customer who placed the order (from the order)
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone (from the order)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+- name: category_id
+  description: Category of the product (from the product)
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: brand_id
+  description: Brand of the product (from the product)
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+measures:
+- name: record_count
+  type: count
+  expression: '{stg_order_items.order_item_id}'
+  description: Number of order line rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order line rows. Computed from order items (order line grain).
+    synonyms:
+    - how many order items
+    - count of order items
+- name: distinct_orders
+  type: count_distinct
+  expression: '{stg_order_items.order_id}'
+  description: Number of different order values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different order values. Computed from order items (order line grain).
+    synonyms:
+    - unique order
+    - number of orders
+- name: distinct_products
+  type: count_distinct
+  expression: '{stg_order_items.product_id}'
+  description: Number of different product values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different product values. Computed from order items (order line grain).
+    synonyms:
+    - unique product
+    - number of products
+- name: total_quantity
+  type: sum
+  expression: '{stg_order_items.quantity}'
+  description: Total quantity
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total quantity. Computed from order items (order line grain).
+    synonyms:
+    - sum of quantity
+    - quantity
+- name: total_unit_price
+  type: sum
+  expression: '{stg_order_items.unit_price}'
+  description: Total unit price in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total unit price in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - sum of unit price
+    - unit price
+- name: average_unit_price
+  type: avg
+  expression: '{stg_order_items.unit_price}'
+  description: Average unit price per order line in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average unit price per order line in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - mean unit price
+    - typical unit price
+- name: total_line_discount
+  type: sum
+  expression: '{stg_order_items.line_discount}'
+  description: Total line discount in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total line discount in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - sum of line discount
+    - line discount
+- name: average_line_discount
+  type: avg
+  expression: '{stg_order_items.line_discount}'
+  description: Average line discount per order line in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average line discount per order line in US dollars. Computed from order items (order line grain).
+    synonyms:
+    - mean line discount
+    - typical line discount
+- name: promotional_count
+  type: number
+  expression: SUM(CASE WHEN {stg_order_items.is_promotional} THEN 1 ELSE 0 END)
+  description: Number of order line rows where is promotional is true
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order line rows where is promotional is true. Computed from order items (order line grain).
+    synonyms:
+    - how many promotional
+- name: promotional_share
+  type: number
+  expression: AVG(CASE WHEN {stg_order_items.is_promotional} THEN 1.0 ELSE 0.0 END)
+  description: Share of order line rows where is promotional is true, from 0 to 1
+  tags:
+  - ratio
+  - sales
+  ai_context:
+    instructions: Share of order line rows where is promotional is true, from 0 to 1. Computed from order items (order line grain).
+    synonyms:
+    - promotional rate
+    - percentage promotional
+- name: distinct_customers
+  type: count_distinct
+  expression: '{stg_order_items.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from order items (order line grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: distinct_categorys
+  type: count_distinct
+  expression: '{stg_order_items.category_id}'
+  description: Number of different category values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different category values. Computed from order items (order line grain).
+    synonyms:
+    - unique category
+    - number of categorys
+- name: distinct_brands
+  type: count_distinct
+  expression: '{stg_order_items.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from order items (order line grain).
+    synonyms:
+    - unique brand
+    - number of brands
+segments:
+- name: promotional_only
+  expression: '{stg_order_items.is_promotional} = TRUE'
+  description: Only rows where is promotional is true
+  ai_context:
+    synonyms:
+    - only promotional
+- name: sales_channel_is_web
+  expression: '{stg_order_items.sales_channel} = ''web'''
+  description: Only rows where sales channel is web
+  ai_context:
+    synonyms:
+    - web order items
+joins:
+- name: stg_orders
+  type: many_to_one
+  'on': order_id
+  ai_context:
+    instructions: Join to stg_orders for attributes of the order.
+- name: stg_products
+  type: many_to_one
+  'on': product_id
+  ai_context:
+    instructions: Join to stg_products for attributes of the product.
+- name: stg_customers
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to stg_customers for attributes of the customer.
+- name: stg_categories
+  type: many_to_one
+  'on': category_id
+  ai_context:
+    instructions: Join to stg_categories for attributes of the category.
+- name: stg_brands
+  type: many_to_one
+  'on': brand_id
+  ai_context:
+    instructions: Join to stg_brands for attributes of the brand.

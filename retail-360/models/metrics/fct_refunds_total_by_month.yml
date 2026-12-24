@@ -1,0 +1,26 @@
+kind: metric
+name: fct_refunds_total_by_month
+measure: fct_refunds.total_refund_amount
+ts: fct_refunds.refund_month
+granularity: month
+description: Total refund amount in US dollars, month by month, for fct refunds.
+owner: akshaychametmdcio
+dimensions:
+- name: refund_reason
+  ref: fct_refunds.refund_reason
+- name: refund_amount_band
+  ref: fct_refunds.refund_amount_band
+- name: sales_channel
+  ref: fct_refunds.sales_channel
+tags:
+- finance
+- trend
+terms:
+- glossary.finance
+ai_context:
+  instructions: Monthly trend of total refund amount from fct_refunds.
+  synonyms:
+  - monthly total refund amount
+  - total refund amount trend
+  caveats:
+  - All data is synthetic.

@@ -1,0 +1,524 @@
+kind: semantic
+name: fct_sales
+depends_on: retail_gold.fct_sales
+owner: akshaychametmdcio
+description: Order fact with net revenue. Net revenue is gross amount minus discount; cancelled orders keep their rows with net revenue zero.
+  One row per order.
+tags:
+- gold
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Order fact with net revenue. Net revenue is gross amount minus discount; cancelled orders keep their rows with net revenue zero.
+    This is the conformed dimensions and facts to report from in the sales domain; grain: order_id. Refer to members as fct_sales.<member>. Use
+    this for business questions.'
+  synonyms:
+  - fct sales
+  - order
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many fct sales rows are there
+    format: sql
+    query: 'SELECT MEASURE(fct_sales.record_count)
+
+      FROM fct_sales;
+
+      '
+  - description: total gross amount by sales channel
+    format: sql
+    query: "SELECT\n  fct_sales.sales_channel,\n  MEASURE(fct_sales.total_gross_amount)\nFROM fct_sales\nGROUP BY 1;\n"
+  - description: total gross amount by sales channel (REST API)
+    format: rest
+    query: '{"measures": ["fct_sales.total_gross_amount"], "dimensions": ["fct_sales.sales_channel"]}
+
+      '
+dimensions:
+- name: order_id
+  description: Unique identifier of the order
+  tags:
+  - sales
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - order id
+    - order key
+- name: customer_id
+  description: Customer who placed the order
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  terms:
+  - glossary.customer
+  ai_context:
+    synonyms:
+    - customer id
+    - customer key
+- name: store_id
+  description: Store credited with the order
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - store id
+    - store key
+- name: campaign_id
+  description: Campaign credited with the order
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - campaign id
+    - campaign key
+- name: order_date
+  description: Date the order was placed
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order date
+- name: sales_channel
+  description: 'Channel the order came through. One of: web, mobile_app, store, marketplace, phone'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - sales channel
+- name: order_status
+  description: 'Current state of the order. One of: completed, completed, completed, shipped, processing, cancelled'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - order status
+- name: gross_amount
+  description: Order value before discount and tax, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - gross amount
+- name: discount_amount
+  description: Discount given, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - discount amount
+- name: tax_amount
+  description: Tax charged, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - tax amount
+- name: shipping_fee
+  description: Delivery fee charged, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - shipping fee
+- name: item_count
+  description: Units on the order
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - item count
+- name: is_gift
+  description: True when sent as a gift
+  tags:
+  - sales
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is gift
+- name: order_month
+  description: First day of the month of order date
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order month
+- name: order_weekday
+  description: Day of week of order date
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - order weekday
+- name: gross_amount_band
+  description: 'Size band of gross amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - gross amount band
+- name: customer_region
+  description: 'Sales region the customer lives in. One of: north, south, east, west, central (from the customer)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - customer region
+- name: loyalty_tier
+  description: 'Loyalty programme tier. One of: bronze, silver, gold, platinum (from the customer)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - loyalty tier
+- name: store_region
+  description: 'Sales region of the store. One of: north, south, east, west, central (from the store)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store region
+- name: store_format
+  description: 'Store format. One of: flagship, standard, express, outlet (from the store)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - store format
+- name: campaign_channel
+  description: 'Marketing channel. One of: search, social, email, display, affiliate, tv (from the campaign)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - campaign channel
+- name: objective
+  description: 'What the campaign aims for. One of: acquisition, retention, clearance, awareness (from the campaign)'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - objective
+- name: net_revenue
+  description: Gross amount minus discount, zero for cancelled orders, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - net revenue
+measures:
+- name: record_count
+  type: count
+  expression: '{fct_sales.order_id}'
+  description: Number of order rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order rows. Computed from fct sales (order grain).
+    synonyms:
+    - how many fct sales
+    - count of fct sales
+- name: distinct_customers
+  type: count_distinct
+  expression: '{fct_sales.customer_id}'
+  description: Number of different customer values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different customer values. Computed from fct sales (order grain).
+    synonyms:
+    - unique customer
+    - number of customers
+- name: distinct_stores
+  type: count_distinct
+  expression: '{fct_sales.store_id}'
+  description: Number of different store values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different store values. Computed from fct sales (order grain).
+    synonyms:
+    - unique store
+    - number of stores
+- name: distinct_campaigns
+  type: count_distinct
+  expression: '{fct_sales.campaign_id}'
+  description: Number of different campaign values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different campaign values. Computed from fct sales (order grain).
+    synonyms:
+    - unique campaign
+    - number of campaigns
+- name: total_gross_amount
+  type: sum
+  expression: '{fct_sales.gross_amount}'
+  description: Total gross amount in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total gross amount in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - sum of gross amount
+    - gross amount
+- name: average_gross_amount
+  type: avg
+  expression: '{fct_sales.gross_amount}'
+  description: Average gross amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average gross amount per order in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - mean gross amount
+    - typical gross amount
+- name: total_discount_amount
+  type: sum
+  expression: '{fct_sales.discount_amount}'
+  description: Total discount amount in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total discount amount in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - sum of discount amount
+    - discount amount
+- name: average_discount_amount
+  type: avg
+  expression: '{fct_sales.discount_amount}'
+  description: Average discount amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average discount amount per order in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - mean discount amount
+    - typical discount amount
+- name: total_tax_amount
+  type: sum
+  expression: '{fct_sales.tax_amount}'
+  description: Total tax amount in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total tax amount in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - sum of tax amount
+    - tax amount
+- name: average_tax_amount
+  type: avg
+  expression: '{fct_sales.tax_amount}'
+  description: Average tax amount per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average tax amount per order in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - mean tax amount
+    - typical tax amount
+- name: total_shipping_fee
+  type: sum
+  expression: '{fct_sales.shipping_fee}'
+  description: Total shipping fee in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total shipping fee in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - sum of shipping fee
+    - shipping fee
+- name: average_shipping_fee
+  type: avg
+  expression: '{fct_sales.shipping_fee}'
+  description: Average shipping fee per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average shipping fee per order in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - mean shipping fee
+    - typical shipping fee
+- name: total_item_count
+  type: sum
+  expression: '{fct_sales.item_count}'
+  description: Total item count
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total item count. Computed from fct sales (order grain).
+    synonyms:
+    - sum of item count
+    - item count
+- name: gift_count
+  type: number
+  expression: SUM(CASE WHEN {fct_sales.is_gift} THEN 1 ELSE 0 END)
+  description: Number of order rows where is gift is true
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order rows where is gift is true. Computed from fct sales (order grain).
+    synonyms:
+    - how many gift
+- name: gift_share
+  type: number
+  expression: AVG(CASE WHEN {fct_sales.is_gift} THEN 1.0 ELSE 0.0 END)
+  description: Share of order rows where is gift is true, from 0 to 1
+  tags:
+  - ratio
+  - sales
+  ai_context:
+    instructions: Share of order rows where is gift is true, from 0 to 1. Computed from fct sales (order grain).
+    synonyms:
+    - gift rate
+    - percentage gift
+- name: total_net_revenue
+  type: sum
+  expression: '{fct_sales.net_revenue}'
+  description: Total net revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total net revenue in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - sum of net revenue
+    - net revenue
+- name: average_net_revenue
+  type: avg
+  expression: '{fct_sales.net_revenue}'
+  description: Average net revenue per order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average net revenue per order in US dollars. Computed from fct sales (order grain).
+    synonyms:
+    - mean net revenue
+    - typical net revenue
+segments:
+- name: gift_only
+  expression: '{fct_sales.is_gift} = TRUE'
+  description: Only rows where is gift is true
+  ai_context:
+    synonyms:
+    - only gift
+- name: sales_channel_is_web
+  expression: '{fct_sales.sales_channel} = ''web'''
+  description: Only rows where sales channel is web
+  ai_context:
+    synonyms:
+    - web fct sales
+- name: order_status_is_completed
+  expression: '{fct_sales.order_status} = ''completed'''
+  description: Only rows where order status is completed
+  ai_context:
+    synonyms:
+    - completed fct sales
+joins:
+- name: dim_customer
+  type: many_to_one
+  'on': customer_id
+  ai_context:
+    instructions: Join to dim_customer for attributes of the customer.
+- name: dim_store
+  type: many_to_one
+  'on': store_id
+  ai_context:
+    instructions: Join to dim_store for attributes of the store.
+- name: dim_campaign
+  type: many_to_one
+  'on': campaign_id
+  ai_context:
+    instructions: Join to dim_campaign for attributes of the campaign.

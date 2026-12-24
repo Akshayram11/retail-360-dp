@@ -1,0 +1,27 @@
+kind: dq
+name: fct_support_tickets_dq
+depends_on: retail_gold.fct_support_tickets
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: fct_support_tickets_has_rows
+    dimension: completeness
+    description: retail_gold.fct_support_tickets is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: ticket_id
+  meta:
+    name: fct_support_tickets_ticket_id_not_null
+    dimension: completeness
+    description: ticket_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: ticket_id
+  meta:
+    name: fct_support_tickets_ticket_id_unique
+    dimension: uniqueness
+    description: ticket_id is the grain
+profiles:
+- ticket_category
+- priority
+- ticket_status

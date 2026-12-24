@@ -1,0 +1,27 @@
+kind: dq
+name: stg_addresses_dq
+depends_on: retail_silver.addresses
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_addresses_has_rows
+    dimension: completeness
+    description: retail_silver.addresses is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: address_id
+  meta:
+    name: stg_addresses_address_id_not_null
+    dimension: completeness
+    description: address_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: address_id
+  meta:
+    name: stg_addresses_address_id_unique
+    dimension: uniqueness
+    description: address_id is the grain
+profiles:
+- city
+- address_type
+- customer_region

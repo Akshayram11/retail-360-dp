@@ -1,0 +1,27 @@
+kind: dq
+name: stg_products_dq
+depends_on: retail_silver.products
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: stg_products_has_rows
+    dimension: completeness
+    description: retail_silver.products is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: product_id
+  meta:
+    name: stg_products_product_id_not_null
+    dimension: completeness
+    description: product_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: product_id
+  meta:
+    name: stg_products_product_id_unique
+    dimension: uniqueness
+    description: product_id is the grain
+profiles:
+- list_price
+- unit_cost
+- weight_grams

@@ -1,0 +1,192 @@
+kind: semantic
+name: mart_payment_methods
+depends_on: retail_mart.payment_methods
+owner: akshaychametmdcio
+description: Monthly payments by method. One row per payment month and payment method combination.
+tags:
+- mart
+- finance
+terms:
+- glossary.finance
+ai_context:
+  instructions: 'Monthly payments by method. This is pre-summarised figures in the finance domain; grain: payment_month, payment_method. Refer
+    to members as mart_payment_methods.<member>. Use this for business questions.'
+  synonyms:
+  - payment methods
+  - payment month and payment method combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many payment methods rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_payment_methods.record_count)
+
+      FROM mart_payment_methods;
+
+      '
+  - description: total payments by payment method
+    format: sql
+    query: "SELECT\n  mart_payment_methods.payment_method,\n  MEASURE(mart_payment_methods.total_payments)\nFROM mart_payment_methods\nGROUP BY\
+      \ 1;\n"
+  - description: total payments by payment method (REST API)
+    format: rest
+    query: '{"measures": ["mart_payment_methods.total_payments"], "dimensions": ["mart_payment_methods.payment_method"]}
+
+      '
+dimensions:
+- name: payment_month
+  description: First day of the month of payment date
+  tags:
+  - finance
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - payment month
+- name: payment_method
+  description: 'Instrument used. One of: card, upi, wallet, net_banking, cash_on_delivery, gift_card'
+  tags:
+  - finance
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment method
+- name: payments
+  description: Payment attempts
+  tags:
+  - finance
+  - qty
+  ai_context:
+    synonyms:
+    - payments
+- name: paid_value
+  description: Amount paid, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - paid value
+- name: fees
+  description: Provider fees, in US dollars
+  tags:
+  - finance
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - fees
+- name: failures
+  description: Failed payments
+  tags:
+  - finance
+  - qty
+  ai_context:
+    synonyms:
+    - failures
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_payment_methods.payment_month}'
+  description: Number of payment month and payment method combination rows
+  tags:
+  - count
+  - finance
+  ai_context:
+    instructions: Number of payment month and payment method combination rows. Computed from payment methods (payment month and payment method
+      combination grain).
+    synonyms:
+    - how many payment methods
+    - count of payment methods
+- name: total_payments
+  type: sum
+  expression: '{mart_payment_methods.payments}'
+  description: Total payments
+  tags:
+  - volume
+  - finance
+  ai_context:
+    instructions: Total payments. Computed from payment methods (payment month and payment method combination grain).
+    synonyms:
+    - sum of payments
+    - payments
+- name: total_paid_value
+  type: sum
+  expression: '{mart_payment_methods.paid_value}'
+  description: Total paid value in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total paid value in US dollars. Computed from payment methods (payment month and payment method combination grain).
+    synonyms:
+    - sum of paid value
+    - paid value
+- name: average_paid_value
+  type: avg
+  expression: '{mart_payment_methods.paid_value}'
+  description: Average paid value per payment month and payment method combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average paid value per payment month and payment method combination in US dollars. Computed from payment methods (payment month
+      and payment method combination grain).
+    synonyms:
+    - mean paid value
+    - typical paid value
+- name: total_fees
+  type: sum
+  expression: '{mart_payment_methods.fees}'
+  description: Total fees in US dollars
+  tags:
+  - money
+  - finance
+  ai_context:
+    instructions: Total fees in US dollars. Computed from payment methods (payment month and payment method combination grain).
+    synonyms:
+    - sum of fees
+    - fees
+- name: average_fees
+  type: avg
+  expression: '{mart_payment_methods.fees}'
+  description: Average fees per payment month and payment method combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average fees per payment month and payment method combination in US dollars. Computed from payment methods (payment month and
+      payment method combination grain).
+    synonyms:
+    - mean fees
+    - typical fees
+- name: total_failures
+  type: sum
+  expression: '{mart_payment_methods.failures}'
+  description: Total failures
+  tags:
+  - volume
+  - finance
+  ai_context:
+    instructions: Total failures. Computed from payment methods (payment month and payment method combination grain).
+    synonyms:
+    - sum of failures
+    - failures
+segments:
+- name: payment_method_is_card
+  expression: '{mart_payment_methods.payment_method} = ''card'''
+  description: Only rows where payment method is card
+  ai_context:
+    synonyms:
+    - card payment methods

@@ -1,0 +1,26 @@
+kind: metric
+name: fct_purchasing_total_by_month
+measure: fct_purchasing.total_ordered_quantity
+ts: fct_purchasing.po_month
+granularity: month
+description: Total ordered quantity, month by month, for fct purchasing.
+owner: akshaychametmdcio
+dimensions:
+- name: po_status
+  ref: fct_purchasing.po_status
+- name: po_amount_band
+  ref: fct_purchasing.po_amount_band
+- name: supplier_country
+  ref: fct_purchasing.supplier_country
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of total ordered quantity from fct_purchasing.
+  synonyms:
+  - monthly total ordered quantity
+  - total ordered quantity trend
+  caveats:
+  - All data is synthetic.

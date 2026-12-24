@@ -1,0 +1,144 @@
+kind: semantic
+name: dim_date
+depends_on: retail_gold.dim_date
+owner: akshaychametmdcio
+description: Calendar of every day on which an order was placed. One row per calendar day.
+tags:
+- gold
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Calendar of every day on which an order was placed. This is the conformed dimensions and facts to report from in the sales domain;
+    grain: date_day. Refer to members as dim_date.<member>. Use this for business questions.'
+  synonyms:
+  - dim date
+  - calendar day
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim date rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_date.record_count)
+
+      FROM dim_date;
+
+      '
+dimensions:
+- name: date_day
+  description: Calendar day
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - date day
+- name: calendar_month
+  description: First day of the month
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - calendar month
+- name: calendar_quarter
+  description: First day of the quarter
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - calendar quarter
+- name: calendar_year
+  description: Calendar year
+  tags:
+  - sales
+  - num
+  ai_context:
+    synonyms:
+    - calendar year
+- name: weekday_name
+  description: Name of the weekday
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - weekday name
+- name: is_weekend
+  description: True on Saturday and Sunday
+  tags:
+  - sales
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is weekend
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_date.date_day}'
+  description: Number of calendar day rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of calendar day rows. Computed from dim date (calendar day grain).
+    synonyms:
+    - how many dim date
+    - count of dim date
+- name: weekend_count
+  type: number
+  expression: SUM(CASE WHEN {dim_date.is_weekend} THEN 1 ELSE 0 END)
+  description: Number of calendar day rows where is weekend is true
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of calendar day rows where is weekend is true. Computed from dim date (calendar day grain).
+    synonyms:
+    - how many weekend
+- name: weekend_share
+  type: number
+  expression: AVG(CASE WHEN {dim_date.is_weekend} THEN 1.0 ELSE 0.0 END)
+  description: Share of calendar day rows where is weekend is true, from 0 to 1
+  tags:
+  - ratio
+  - sales
+  ai_context:
+    instructions: Share of calendar day rows where is weekend is true, from 0 to 1. Computed from dim date (calendar day grain).
+    synonyms:
+    - weekend rate
+    - percentage weekend
+segments:
+- name: weekend_only
+  expression: '{dim_date.is_weekend} = TRUE'
+  description: Only rows where is weekend is true
+  ai_context:
+    synonyms:
+    - only weekend

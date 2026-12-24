@@ -1,0 +1,134 @@
+kind: semantic
+name: dim_brand
+depends_on: retail_gold.dim_brand
+owner: akshaychametmdcio
+description: 'Conformed brand dimension: one row per brand, used to slice every fact. One row per brand.'
+tags:
+- gold
+- merchandising
+terms:
+- glossary.merchandising
+ai_context:
+  instructions: 'Conformed brand dimension: one row per brand, used to slice every fact. This is the conformed dimensions and facts to report
+    from in the merchandising domain; grain: brand_id. Refer to members as dim_brand.<member>. Use this for business questions.'
+  synonyms:
+  - dim brand
+  - brand
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many dim brand rows are there
+    format: sql
+    query: 'SELECT MEASURE(dim_brand.record_count)
+
+      FROM dim_brand;
+
+      '
+dimensions:
+- name: brand_id
+  description: Unique identifier of the brand
+  tags:
+  - merchandising
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+- name: brand_name
+  description: Display name of the brand
+  tags:
+  - merchandising
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand name
+- name: brand_tier
+  description: 'Positioning of the brand. One of: value, mid, premium, luxury'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - brand tier
+- name: origin_country
+  description: 'Country the brand comes from. One of: US, IN, DE, CN, JP, GB'
+  tags:
+  - merchandising
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - origin country
+- name: is_private_label
+  description: True for the retailer's own brand
+  tags:
+  - merchandising
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is private label
+measures:
+- name: record_count
+  type: count
+  expression: '{dim_brand.brand_id}'
+  description: Number of brand rows
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of brand rows. Computed from dim brand (brand grain).
+    synonyms:
+    - how many dim brand
+    - count of dim brand
+- name: private_label_count
+  type: number
+  expression: SUM(CASE WHEN {dim_brand.is_private_label} THEN 1 ELSE 0 END)
+  description: Number of brand rows where is private label is true
+  tags:
+  - count
+  - merchandising
+  ai_context:
+    instructions: Number of brand rows where is private label is true. Computed from dim brand (brand grain).
+    synonyms:
+    - how many private label
+- name: private_label_share
+  type: number
+  expression: AVG(CASE WHEN {dim_brand.is_private_label} THEN 1.0 ELSE 0.0 END)
+  description: Share of brand rows where is private label is true, from 0 to 1
+  tags:
+  - ratio
+  - merchandising
+  ai_context:
+    instructions: Share of brand rows where is private label is true, from 0 to 1. Computed from dim brand (brand grain).
+    synonyms:
+    - private label rate
+    - percentage private label
+segments:
+- name: private_label_only
+  expression: '{dim_brand.is_private_label} = TRUE'
+  description: Only rows where is private label is true
+  ai_context:
+    synonyms:
+    - only private label
+- name: brand_tier_is_value
+  expression: '{dim_brand.brand_tier} = ''value'''
+  description: Only rows where brand tier is value
+  ai_context:
+    synonyms:
+    - value dim brand
+- name: origin_country_is_US
+  expression: '{dim_brand.origin_country} = ''US'''
+  description: Only rows where origin country is US
+  ai_context:
+    synonyms:
+    - US dim brand

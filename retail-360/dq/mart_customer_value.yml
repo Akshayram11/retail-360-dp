@@ -1,0 +1,27 @@
+kind: dq
+name: mart_customer_value_dq
+depends_on: retail_mart.customer_value
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_customer_value_has_rows
+    dimension: completeness
+    description: retail_mart.customer_value is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: customer_id
+  meta:
+    name: mart_customer_value_customer_id_not_null
+    dimension: completeness
+    description: customer_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: customer_id
+  meta:
+    name: mart_customer_value_customer_id_unique
+    dimension: uniqueness
+    description: customer_id is the grain
+profiles:
+- orders
+- net_revenue
+- discounts

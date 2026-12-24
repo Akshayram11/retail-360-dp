@@ -1,0 +1,248 @@
+kind: semantic
+name: mart_loyalty_tier_sales
+depends_on: retail_mart.loyalty_tier_sales
+owner: akshaychametmdcio
+description: Monthly sales by loyalty tier. One row per order month and loyalty tier combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Monthly sales by loyalty tier. This is pre-summarised figures in the sales domain; grain: order_month, loyalty_tier. Refer to
+    members as mart_loyalty_tier_sales.<member>. Use this for business questions.'
+  synonyms:
+  - loyalty tier sales
+  - order month and loyalty tier combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many loyalty tier sales rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_loyalty_tier_sales.record_count)
+
+      FROM mart_loyalty_tier_sales;
+
+      '
+  - description: total orders by loyalty tier
+    format: sql
+    query: "SELECT\n  mart_loyalty_tier_sales.loyalty_tier,\n  MEASURE(mart_loyalty_tier_sales.total_orders)\nFROM mart_loyalty_tier_sales\nGROUP\
+      \ BY 1;\n"
+  - description: total orders by loyalty tier (REST API)
+    format: rest
+    query: '{"measures": ["mart_loyalty_tier_sales.total_orders"], "dimensions": ["mart_loyalty_tier_sales.loyalty_tier"]}
+
+      '
+dimensions:
+- name: order_month
+  description: First day of the month of order date
+  tags:
+  - sales
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - order month
+- name: loyalty_tier
+  description: 'Loyalty programme tier. One of: bronze, silver, gold, platinum'
+  tags:
+  - sales
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - loyalty tier
+- name: orders
+  description: Number of orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+- name: net_revenue
+  description: Net revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - net revenue
+- name: discounts
+  description: Discount given, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - discounts
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: buyers
+  description: Distinct customers who ordered
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - buyers
+- name: avg_order_value
+  description: Average net revenue per order, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - avg order value
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_loyalty_tier_sales.order_month}'
+  description: Number of order month and loyalty tier combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of order month and loyalty tier combination rows. Computed from loyalty tier sales (order month and loyalty tier combination
+      grain).
+    synonyms:
+    - how many loyalty tier sales
+    - count of loyalty tier sales
+- name: total_orders
+  type: sum
+  expression: '{mart_loyalty_tier_sales.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of orders
+    - orders
+- name: total_net_revenue
+  type: sum
+  expression: '{mart_loyalty_tier_sales.net_revenue}'
+  description: Total net revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total net revenue in US dollars. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of net revenue
+    - net revenue
+- name: average_net_revenue
+  type: avg
+  expression: '{mart_loyalty_tier_sales.net_revenue}'
+  description: Average net revenue per order month and loyalty tier combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average net revenue per order month and loyalty tier combination in US dollars. Computed from loyalty tier sales (order month
+      and loyalty tier combination grain).
+    synonyms:
+    - mean net revenue
+    - typical net revenue
+- name: total_discounts
+  type: sum
+  expression: '{mart_loyalty_tier_sales.discounts}'
+  description: Total discounts in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total discounts in US dollars. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of discounts
+    - discounts
+- name: average_discounts
+  type: avg
+  expression: '{mart_loyalty_tier_sales.discounts}'
+  description: Average discounts per order month and loyalty tier combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average discounts per order month and loyalty tier combination in US dollars. Computed from loyalty tier sales (order month
+      and loyalty tier combination grain).
+    synonyms:
+    - mean discounts
+    - typical discounts
+- name: total_units
+  type: sum
+  expression: '{mart_loyalty_tier_sales.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_buyers
+  type: sum
+  expression: '{mart_loyalty_tier_sales.buyers}'
+  description: Total buyers
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total buyers. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of buyers
+    - buyers
+- name: total_avg_order_value
+  type: sum
+  expression: '{mart_loyalty_tier_sales.avg_order_value}'
+  description: Total avg order value in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total avg order value in US dollars. Computed from loyalty tier sales (order month and loyalty tier combination grain).
+    synonyms:
+    - sum of avg order value
+    - avg order value
+- name: average_avg_order_value
+  type: avg
+  expression: '{mart_loyalty_tier_sales.avg_order_value}'
+  description: Average avg order value per order month and loyalty tier combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average avg order value per order month and loyalty tier combination in US dollars. Computed from loyalty tier sales (order
+      month and loyalty tier combination grain).
+    synonyms:
+    - mean avg order value
+    - typical avg order value
+segments:
+- name: loyalty_tier_is_bronze
+  expression: '{mart_loyalty_tier_sales.loyalty_tier} = ''bronze'''
+  description: Only rows where loyalty tier is bronze
+  ai_context:
+    synonyms:
+    - bronze loyalty tier sales

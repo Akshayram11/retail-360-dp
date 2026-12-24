@@ -1,0 +1,27 @@
+kind: dq
+name: mart_purchase_status_dq
+depends_on: retail_mart.purchase_status
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_purchase_status_has_rows
+    dimension: completeness
+    description: retail_mart.purchase_status is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: po_month
+  meta:
+    name: mart_purchase_status_po_month_not_null
+    dimension: completeness
+    description: po_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: po_status
+  meta:
+    name: mart_purchase_status_po_status_not_null
+    dimension: completeness
+    description: po_status is always set
+profiles:
+- po_status
+- purchase_orders
+- ordered_units

@@ -1,0 +1,27 @@
+kind: dq
+name: raw_order_items_dq
+depends_on: retail_bronze.order_items
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: raw_order_items_has_rows
+    dimension: completeness
+    description: retail_bronze.order_items is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: order_item_id
+  meta:
+    name: raw_order_items_order_item_id_not_null
+    dimension: completeness
+    description: order_item_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: order_item_id
+  meta:
+    name: raw_order_items_order_item_id_unique
+    dimension: uniqueness
+    description: order_item_id is the grain
+profiles:
+- quantity
+- unit_price
+- line_discount

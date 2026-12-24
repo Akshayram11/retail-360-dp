@@ -1,0 +1,375 @@
+kind: semantic
+name: fct_purchasing
+depends_on: retail_gold.fct_purchasing
+owner: akshaychametmdcio
+description: 'Purchasing fact: purchase orders raised with suppliers. One row per purchase order.'
+tags:
+- gold
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Purchasing fact: purchase orders raised with suppliers. This is the conformed dimensions and facts to report from in the supply
+    chain domain; grain: purchase_order_id. Refer to members as fct_purchasing.<member>. Use this for business questions.'
+  synonyms:
+  - fct purchasing
+  - purchase order
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many fct purchasing rows are there
+    format: sql
+    query: 'SELECT MEASURE(fct_purchasing.record_count)
+
+      FROM fct_purchasing;
+
+      '
+  - description: total ordered quantity by po status
+    format: sql
+    query: "SELECT\n  fct_purchasing.po_status,\n  MEASURE(fct_purchasing.total_ordered_quantity)\nFROM fct_purchasing\nGROUP BY 1;\n"
+  - description: total ordered quantity by po status (REST API)
+    format: rest
+    query: '{"measures": ["fct_purchasing.total_ordered_quantity"], "dimensions": ["fct_purchasing.po_status"]}
+
+      '
+dimensions:
+- name: purchase_order_id
+  description: Unique identifier of the purchase order
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - purchase order id
+    - purchase order key
+- name: supplier_id
+  description: Supplier ordered from
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: warehouse_id
+  description: Warehouse to deliver to
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: product_id
+  description: Product ordered
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: po_date
+  description: Date the purchase order was raised
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - po date
+- name: po_status
+  description: 'State of the purchase order. One of: open, received, received, received, cancelled'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - po status
+- name: ordered_quantity
+  description: Units ordered
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - ordered quantity
+- name: po_amount
+  description: Value of the purchase order, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - po amount
+- name: days_to_receive
+  description: Days until the goods arrived
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - days to receive
+- name: po_month
+  description: First day of the month of po date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - po month
+- name: po_weekday
+  description: Day of week of po date
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - po weekday
+- name: po_amount_band
+  description: 'Size band of po amount: low under 50, medium under 500, high otherwise'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - po amount band
+- name: supplier_country
+  description: 'Country the supplier ships from. One of: US, IN, DE, CN, VN, MX (from the supplier)'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier country
+- name: warehouse_region
+  description: 'Sales region served. One of: north, south, east, west, central (from the warehouse)'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - warehouse region
+- name: category_id
+  description: Category of the product (from the product)
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - category id
+    - category key
+- name: brand_id
+  description: Brand of the product (from the product)
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - brand id
+    - brand key
+measures:
+- name: record_count
+  type: count
+  expression: '{fct_purchasing.purchase_order_id}'
+  description: Number of purchase order rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of purchase order rows. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - how many fct purchasing
+    - count of fct purchasing
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{fct_purchasing.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{fct_purchasing.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: distinct_products
+  type: count_distinct
+  expression: '{fct_purchasing.product_id}'
+  description: Number of different product values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different product values. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - unique product
+    - number of products
+- name: total_ordered_quantity
+  type: sum
+  expression: '{fct_purchasing.ordered_quantity}'
+  description: Total ordered quantity
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total ordered quantity. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - sum of ordered quantity
+    - ordered quantity
+- name: total_po_amount
+  type: sum
+  expression: '{fct_purchasing.po_amount}'
+  description: Total po amount in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total po amount in US dollars. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - sum of po amount
+    - po amount
+- name: average_po_amount
+  type: avg
+  expression: '{fct_purchasing.po_amount}'
+  description: Average po amount per purchase order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average po amount per purchase order in US dollars. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - mean po amount
+    - typical po amount
+- name: total_days_to_receive
+  type: sum
+  expression: '{fct_purchasing.days_to_receive}'
+  description: Total days to receive
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total days to receive. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - sum of days to receive
+    - days to receive
+- name: distinct_categorys
+  type: count_distinct
+  expression: '{fct_purchasing.category_id}'
+  description: Number of different category values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different category values. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - unique category
+    - number of categorys
+- name: distinct_brands
+  type: count_distinct
+  expression: '{fct_purchasing.brand_id}'
+  description: Number of different brand values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different brand values. Computed from fct purchasing (purchase order grain).
+    synonyms:
+    - unique brand
+    - number of brands
+segments:
+- name: po_status_is_open
+  expression: '{fct_purchasing.po_status} = ''open'''
+  description: Only rows where po status is open
+  ai_context:
+    synonyms:
+    - open fct purchasing
+- name: supplier_country_is_US
+  expression: '{fct_purchasing.supplier_country} = ''US'''
+  description: Only rows where supplier country is US
+  ai_context:
+    synonyms:
+    - US fct purchasing
+- name: warehouse_region_is_north
+  expression: '{fct_purchasing.warehouse_region} = ''north'''
+  description: Only rows where warehouse region is north
+  ai_context:
+    synonyms:
+    - north fct purchasing
+joins:
+- name: dim_supplier
+  type: many_to_one
+  'on': supplier_id
+  ai_context:
+    instructions: Join to dim_supplier for attributes of the supplier.
+- name: dim_warehouse
+  type: many_to_one
+  'on': warehouse_id
+  ai_context:
+    instructions: Join to dim_warehouse for attributes of the warehouse.
+- name: dim_product
+  type: many_to_one
+  'on': product_id
+  ai_context:
+    instructions: Join to dim_product for attributes of the product.
+- name: dim_category
+  type: many_to_one
+  'on': category_id
+  ai_context:
+    instructions: Join to dim_category for attributes of the category.
+- name: dim_brand
+  type: many_to_one
+  'on': brand_id
+  ai_context:
+    instructions: Join to dim_brand for attributes of the brand.

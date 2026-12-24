@@ -1,0 +1,27 @@
+kind: dq
+name: dim_employee_dq
+depends_on: retail_gold.dim_employee
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: dim_employee_has_rows
+    dimension: completeness
+    description: retail_gold.dim_employee is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: employee_id
+  meta:
+    name: dim_employee_employee_id_not_null
+    dimension: completeness
+    description: employee_id is always set
+- expectation: expect_column_values_to_be_unique
+  column: employee_id
+  meta:
+    name: dim_employee_employee_id_unique
+    dimension: uniqueness
+    description: employee_id is the grain
+profiles:
+- job_role
+- monthly_salary
+- hire_weekday

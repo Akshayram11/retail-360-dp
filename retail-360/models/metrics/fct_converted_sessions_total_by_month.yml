@@ -1,0 +1,26 @@
+kind: metric
+name: fct_converted_sessions_total_by_month
+measure: fct_converted_sessions.total_page_views
+ts: fct_converted_sessions.session_month
+granularity: month
+description: Total page views, month by month, for fct converted sessions.
+owner: akshaychametmdcio
+dimensions:
+- name: device_type
+  ref: fct_converted_sessions.device_type
+- name: traffic_source
+  ref: fct_converted_sessions.traffic_source
+- name: customer_region
+  ref: fct_converted_sessions.customer_region
+tags:
+- marketing
+- trend
+terms:
+- glossary.marketing
+ai_context:
+  instructions: Monthly trend of total page views from fct_converted_sessions.
+  synonyms:
+  - monthly total page views
+  - total page views trend
+  caveats:
+  - All data is synthetic.

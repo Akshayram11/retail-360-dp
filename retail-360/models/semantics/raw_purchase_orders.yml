@@ -1,0 +1,239 @@
+kind: semantic
+name: raw_purchase_orders
+depends_on: retail_bronze.purchase_orders
+owner: akshaychametmdcio
+description: Raw purchase order records as loaded from the source system. Orders placed with suppliers to replenish stock. One row per purchase
+  order.
+tags:
+- bronze
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Raw purchase order records as loaded from the source system. Orders placed with suppliers to replenish stock. This is raw source
+    data in the supply chain domain; grain: purchase_order_id. Refer to members as raw_purchase_orders.<member>. Prefer the gold and mart models
+    for business questions.'
+  synonyms:
+  - purchase orders
+  - purchase order
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many purchase orders rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_purchase_orders.record_count)
+
+      FROM raw_purchase_orders;
+
+      '
+  - description: total ordered quantity by po status
+    format: sql
+    query: "SELECT\n  raw_purchase_orders.po_status,\n  MEASURE(raw_purchase_orders.total_ordered_quantity)\nFROM raw_purchase_orders\nGROUP BY\
+      \ 1;\n"
+  - description: total ordered quantity by po status (REST API)
+    format: rest
+    query: '{"measures": ["raw_purchase_orders.total_ordered_quantity"], "dimensions": ["raw_purchase_orders.po_status"]}
+
+      '
+dimensions:
+- name: purchase_order_id
+  description: Unique identifier of the purchase order
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - purchase order id
+    - purchase order key
+- name: supplier_id
+  description: Supplier ordered from
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: warehouse_id
+  description: Warehouse to deliver to
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - warehouse id
+    - warehouse key
+- name: product_id
+  description: Product ordered
+  tags:
+  - supply_chain
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: po_date
+  description: Date the purchase order was raised
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - po date
+- name: po_status
+  description: 'State of the purchase order. One of: open, received, received, received, cancelled'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - po status
+- name: ordered_quantity
+  description: Units ordered
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - ordered quantity
+- name: po_amount
+  description: Value of the purchase order, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - po amount
+- name: days_to_receive
+  description: Days until the goods arrived
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - days to receive
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_purchase_orders.purchase_order_id}'
+  description: Number of purchase order rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of purchase order rows. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - how many purchase orders
+    - count of purchase orders
+- name: distinct_suppliers
+  type: count_distinct
+  expression: '{raw_purchase_orders.supplier_id}'
+  description: Number of different supplier values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different supplier values. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - unique supplier
+    - number of suppliers
+- name: distinct_warehouses
+  type: count_distinct
+  expression: '{raw_purchase_orders.warehouse_id}'
+  description: Number of different warehouse values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different warehouse values. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - unique warehouse
+    - number of warehouses
+- name: distinct_products
+  type: count_distinct
+  expression: '{raw_purchase_orders.product_id}'
+  description: Number of different product values
+  tags:
+  - count
+  - distinct
+  ai_context:
+    instructions: Number of different product values. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - unique product
+    - number of products
+- name: total_ordered_quantity
+  type: sum
+  expression: '{raw_purchase_orders.ordered_quantity}'
+  description: Total ordered quantity
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total ordered quantity. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - sum of ordered quantity
+    - ordered quantity
+- name: total_po_amount
+  type: sum
+  expression: '{raw_purchase_orders.po_amount}'
+  description: Total po amount in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total po amount in US dollars. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - sum of po amount
+    - po amount
+- name: average_po_amount
+  type: avg
+  expression: '{raw_purchase_orders.po_amount}'
+  description: Average po amount per purchase order in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average po amount per purchase order in US dollars. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - mean po amount
+    - typical po amount
+- name: total_days_to_receive
+  type: sum
+  expression: '{raw_purchase_orders.days_to_receive}'
+  description: Total days to receive
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total days to receive. Computed from purchase orders (purchase order grain).
+    synonyms:
+    - sum of days to receive
+    - days to receive
+segments:
+- name: po_status_is_open
+  expression: '{raw_purchase_orders.po_status} = ''open'''
+  description: Only rows where po status is open
+  ai_context:
+    synonyms:
+    - open purchase orders

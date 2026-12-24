@@ -1,0 +1,26 @@
+kind: metric
+name: fct_open_tickets_volume_by_month
+measure: fct_open_tickets.record_count
+ts: fct_open_tickets.opened_month
+granularity: month
+description: Number of support ticket rows, month by month, for fct open tickets.
+owner: akshaychametmdcio
+dimensions:
+- name: ticket_category
+  ref: fct_open_tickets.ticket_category
+- name: priority
+  ref: fct_open_tickets.priority
+- name: ticket_status
+  ref: fct_open_tickets.ticket_status
+tags:
+- customer_service
+- trend
+terms:
+- glossary.customer_service
+ai_context:
+  instructions: Monthly trend of record count from fct_open_tickets.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

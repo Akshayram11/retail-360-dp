@@ -1,0 +1,24 @@
+kind: metric
+name: fct_inventory_volume_by_month
+measure: fct_inventory.record_count
+ts: fct_inventory.snapshot_month
+granularity: month
+description: Number of stock snapshot rows, month by month, for fct inventory.
+owner: akshaychametmdcio
+dimensions:
+- name: stock_value_band
+  ref: fct_inventory.stock_value_band
+- name: warehouse_region
+  ref: fct_inventory.warehouse_region
+tags:
+- supply_chain
+- trend
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: Monthly trend of record count from fct_inventory.
+  synonyms:
+  - monthly record count
+  - record count trend
+  caveats:
+  - All data is synthetic.

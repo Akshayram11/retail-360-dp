@@ -1,0 +1,27 @@
+kind: dq
+name: mart_refund_reasons_dq
+depends_on: retail_mart.refund_reasons
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_refund_reasons_has_rows
+    dimension: completeness
+    description: retail_mart.refund_reasons is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: refund_month
+  meta:
+    name: mart_refund_reasons_refund_month_not_null
+    dimension: completeness
+    description: refund_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: refund_reason
+  meta:
+    name: mart_refund_reasons_refund_reason_not_null
+    dimension: completeness
+    description: refund_reason is always set
+profiles:
+- refund_reason
+- refunds
+- refunded_value

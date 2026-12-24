@@ -1,0 +1,181 @@
+kind: semantic
+name: raw_suppliers
+depends_on: retail_bronze.suppliers
+owner: akshaychametmdcio
+description: Raw supplier records as loaded from the source system. Companies that supply products. One row per supplier.
+tags:
+- bronze
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Raw supplier records as loaded from the source system. Companies that supply products. This is raw source data in the supply
+    chain domain; grain: supplier_id. Refer to members as raw_suppliers.<member>. Prefer the gold and mart models for business questions.'
+  synonyms:
+  - suppliers
+  - supplier
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  examples:
+  - description: how many suppliers rows are there
+    format: sql
+    query: 'SELECT MEASURE(raw_suppliers.record_count)
+
+      FROM raw_suppliers;
+
+      '
+  - description: total lead time days by supplier country
+    format: sql
+    query: "SELECT\n  raw_suppliers.supplier_country,\n  MEASURE(raw_suppliers.total_lead_time_days)\nFROM raw_suppliers\nGROUP BY 1;\n"
+  - description: total lead time days by supplier country (REST API)
+    format: rest
+    query: '{"measures": ["raw_suppliers.total_lead_time_days"], "dimensions": ["raw_suppliers.supplier_country"]}
+
+      '
+dimensions:
+- name: supplier_id
+  description: Unique identifier of the supplier
+  tags:
+  - supply_chain
+  - pk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - supplier id
+    - supplier key
+- name: supplier_name
+  description: Legal name of the supplier
+  tags:
+  - supply_chain
+  - text
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier name
+- name: supplier_country
+  description: 'Country the supplier ships from. One of: US, IN, DE, CN, VN, MX'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - supplier country
+- name: payment_terms
+  description: 'Agreed payment terms. One of: net_15, net_30, net_45, net_60'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - payment terms
+- name: quality_score
+  description: Quality rating from 1 (poor) to 5 (excellent)
+  tags:
+  - supply_chain
+  - rate
+  ai_context:
+    synonyms:
+    - quality score
+- name: lead_time_days
+  description: Usual days from purchase order to receipt
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - lead time days
+- name: is_preferred
+  description: True for preferred suppliers
+  tags:
+  - supply_chain
+  - bool
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - is preferred
+measures:
+- name: record_count
+  type: count
+  expression: '{raw_suppliers.supplier_id}'
+  description: Number of supplier rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of supplier rows. Computed from suppliers (supplier grain).
+    synonyms:
+    - how many suppliers
+    - count of suppliers
+- name: average_quality_score
+  type: avg
+  expression: '{raw_suppliers.quality_score}'
+  description: Average quality score
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Average quality score. Computed from suppliers (supplier grain).
+    synonyms:
+    - mean quality score
+- name: total_lead_time_days
+  type: sum
+  expression: '{raw_suppliers.lead_time_days}'
+  description: Total lead time days
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total lead time days. Computed from suppliers (supplier grain).
+    synonyms:
+    - sum of lead time days
+    - lead time days
+- name: preferred_count
+  type: number
+  expression: SUM(CASE WHEN {raw_suppliers.is_preferred} THEN 1 ELSE 0 END)
+  description: Number of supplier rows where is preferred is true
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of supplier rows where is preferred is true. Computed from suppliers (supplier grain).
+    synonyms:
+    - how many preferred
+- name: preferred_share
+  type: number
+  expression: AVG(CASE WHEN {raw_suppliers.is_preferred} THEN 1.0 ELSE 0.0 END)
+  description: Share of supplier rows where is preferred is true, from 0 to 1
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Share of supplier rows where is preferred is true, from 0 to 1. Computed from suppliers (supplier grain).
+    synonyms:
+    - preferred rate
+    - percentage preferred
+segments:
+- name: preferred_only
+  expression: '{raw_suppliers.is_preferred} = TRUE'
+  description: Only rows where is preferred is true
+  ai_context:
+    synonyms:
+    - only preferred
+- name: supplier_country_is_US
+  expression: '{raw_suppliers.supplier_country} = ''US'''
+  description: Only rows where supplier country is US
+  ai_context:
+    synonyms:
+    - US suppliers
+- name: payment_terms_is_net_15
+  expression: '{raw_suppliers.payment_terms} = ''net_15'''
+  description: Only rows where payment terms is net_15
+  ai_context:
+    synonyms:
+    - net_15 suppliers

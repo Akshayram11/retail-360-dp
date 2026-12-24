@@ -1,0 +1,26 @@
+kind: metric
+name: fct_order_lines_total_by_month
+measure: fct_order_lines.total_quantity
+ts: fct_order_lines.order_month
+granularity: month
+description: Total quantity, month by month, for fct order lines.
+owner: akshaychametmdcio
+dimensions:
+- name: unit_price_band
+  ref: fct_order_lines.unit_price_band
+- name: sales_channel
+  ref: fct_order_lines.sales_channel
+- name: order_status
+  ref: fct_order_lines.order_status
+tags:
+- sales
+- trend
+terms:
+- glossary.sales
+ai_context:
+  instructions: Monthly trend of total quantity from fct_order_lines.
+  synonyms:
+  - monthly total quantity
+  - total quantity trend
+  caveats:
+  - All data is synthetic.

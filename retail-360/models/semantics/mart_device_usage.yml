@@ -1,0 +1,182 @@
+kind: semantic
+name: mart_device_usage
+depends_on: retail_mart.device_usage
+owner: akshaychametmdcio
+description: Daily visits by device. One row per session date and device type combination.
+tags:
+- mart
+- marketing
+terms:
+- glossary.marketing
+ai_context:
+  instructions: 'Daily visits by device. This is pre-summarised figures in the marketing domain; grain: session_date, device_type. Refer to members
+    as mart_device_usage.<member>. Use this for business questions.'
+  synonyms:
+  - device usage
+  - session date and device type combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many device usage rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_device_usage.record_count)
+
+      FROM mart_device_usage;
+
+      '
+  - description: total sessions by device type
+    format: sql
+    query: "SELECT\n  mart_device_usage.device_type,\n  MEASURE(mart_device_usage.total_sessions)\nFROM mart_device_usage\nGROUP BY 1;\n"
+  - description: total sessions by device type (REST API)
+    format: rest
+    query: '{"measures": ["mart_device_usage.total_sessions"], "dimensions": ["mart_device_usage.device_type"]}
+
+      '
+dimensions:
+- name: session_date
+  description: Date of the visit
+  tags:
+  - marketing
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - session date
+- name: device_type
+  description: 'Device used. One of: desktop, mobile, tablet'
+  tags:
+  - marketing
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - device type
+- name: sessions
+  description: Number of visits
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - sessions
+- name: page_views
+  description: Pages viewed
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - page views
+- name: conversions
+  description: Visits that ended in an order
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - conversions
+- name: bounces
+  description: Single page visits
+  tags:
+  - marketing
+  - qty
+  ai_context:
+    synonyms:
+    - bounces
+- name: avg_duration_seconds
+  description: Average visit length in seconds
+  tags:
+  - marketing
+  - rate
+  ai_context:
+    synonyms:
+    - avg duration seconds
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_device_usage.session_date}'
+  description: Number of session date and device type combination rows
+  tags:
+  - count
+  - marketing
+  ai_context:
+    instructions: Number of session date and device type combination rows. Computed from device usage (session date and device type combination
+      grain).
+    synonyms:
+    - how many device usage
+    - count of device usage
+- name: total_sessions
+  type: sum
+  expression: '{mart_device_usage.sessions}'
+  description: Total sessions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total sessions. Computed from device usage (session date and device type combination grain).
+    synonyms:
+    - sum of sessions
+    - sessions
+- name: total_page_views
+  type: sum
+  expression: '{mart_device_usage.page_views}'
+  description: Total page views
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total page views. Computed from device usage (session date and device type combination grain).
+    synonyms:
+    - sum of page views
+    - page views
+- name: total_conversions
+  type: sum
+  expression: '{mart_device_usage.conversions}'
+  description: Total conversions
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total conversions. Computed from device usage (session date and device type combination grain).
+    synonyms:
+    - sum of conversions
+    - conversions
+- name: total_bounces
+  type: sum
+  expression: '{mart_device_usage.bounces}'
+  description: Total bounces
+  tags:
+  - volume
+  - marketing
+  ai_context:
+    instructions: Total bounces. Computed from device usage (session date and device type combination grain).
+    synonyms:
+    - sum of bounces
+    - bounces
+- name: average_avg_duration_seconds
+  type: avg
+  expression: '{mart_device_usage.avg_duration_seconds}'
+  description: Average avg duration seconds
+  tags:
+  - ratio
+  - marketing
+  ai_context:
+    instructions: Average avg duration seconds. Computed from device usage (session date and device type combination grain).
+    synonyms:
+    - mean avg duration seconds
+segments:
+- name: device_type_is_desktop
+  expression: '{mart_device_usage.device_type} = ''desktop'''
+  description: Only rows where device type is desktop
+  ai_context:
+    synonyms:
+    - desktop device usage

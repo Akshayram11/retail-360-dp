@@ -1,0 +1,66 @@
+MODEL (
+  name retail_gold.fct_low_stock,
+  kind FULL,
+  owner 'akshaychametmdcio',
+  grains [snapshot_id],
+  description 'Stock counts below the reorder point. One row per stock snapshot.',
+  tags ('gold', 'supply_chain', 'retail360', 'synthetic'),
+  terms ('glossary.supply_chain'),
+  columns (
+    snapshot_id INTEGER,
+    product_id INTEGER,
+    warehouse_id INTEGER,
+    snapshot_date TIMESTAMP,
+    on_hand_quantity INTEGER,
+    reserved_quantity INTEGER,
+    reorder_point INTEGER,
+    stock_value NUMERIC(14, 2),
+    snapshot_month TIMESTAMP,
+    snapshot_weekday TEXT,
+    stock_value_band TEXT,
+    category_id INTEGER,
+    brand_id INTEGER,
+    warehouse_region TEXT,
+    available_quantity INTEGER,
+    is_below_reorder BOOLEAN
+  ),
+  column_descriptions (
+    snapshot_id = 'Unique identifier of the stock snapshot',
+    product_id = 'Product counted',
+    warehouse_id = 'Warehouse counted',
+    snapshot_date = 'Date of the count',
+    on_hand_quantity = 'Units physically in stock',
+    reserved_quantity = 'Units held for open orders',
+    reorder_point = 'Stock level at which to reorder',
+    stock_value = 'Value of the stock at cost, in US dollars',
+    snapshot_month = 'First day of the month of snapshot date',
+    snapshot_weekday = 'Day of week of snapshot date',
+    stock_value_band = 'Size band of stock value: low under 50, medium under 500, high otherwise',
+    category_id = 'Category of the product (from the product)',
+    brand_id = 'Brand of the product (from the product)',
+    warehouse_region = 'Sales region served. One of: north, south, east, west, central (from the warehouse)',
+    available_quantity = 'Units on hand minus units reserved',
+    is_below_reorder = 'True when available stock is below the reorder point'
+  ),
+  assertions (unique_values(columns := (snapshot_id)), not_null(columns := (snapshot_id)))
+);
+
+SELECT
+  t.snapshot_id::INTEGER AS snapshot_id,
+  t.product_id::INTEGER AS product_id,
+  t.warehouse_id::INTEGER AS warehouse_id,
+  t.snapshot_date::TIMESTAMP AS snapshot_date,
+  t.on_hand_quantity::INTEGER AS on_hand_quantity,
+  t.reserved_quantity::INTEGER AS reserved_quantity,
+  t.reorder_point::INTEGER AS reorder_point,
+  t.stock_value::NUMERIC(14, 2) AS stock_value,
+  t.snapshot_month::TIMESTAMP AS snapshot_month,
+  t.snapshot_weekday::TEXT AS snapshot_weekday,
+  t.stock_value_band::TEXT AS stock_value_band,
+  t.category_id::INTEGER AS category_id,
+  t.brand_id::INTEGER AS brand_id,
+  t.warehouse_region::TEXT AS warehouse_region,
+  t.available_quantity::INTEGER AS available_quantity,
+  t.is_below_reorder::BOOLEAN AS is_below_reorder
+FROM retail_gold.fct_inventory AS t
+WHERE t.is_below_reorder

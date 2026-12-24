@@ -1,0 +1,176 @@
+kind: semantic
+name: mart_purchase_status
+depends_on: retail_mart.purchase_status
+owner: akshaychametmdcio
+description: Monthly purchase orders by state. One row per po month and po status combination.
+tags:
+- mart
+- supply_chain
+terms:
+- glossary.supply_chain
+ai_context:
+  instructions: 'Monthly purchase orders by state. This is pre-summarised figures in the supply chain domain; grain: po_month, po_status. Refer
+    to members as mart_purchase_status.<member>. Use this for business questions.'
+  synonyms:
+  - purchase status
+  - po month and po status combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many purchase status rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_purchase_status.record_count)
+
+      FROM mart_purchase_status;
+
+      '
+  - description: total purchase orders by po status
+    format: sql
+    query: "SELECT\n  mart_purchase_status.po_status,\n  MEASURE(mart_purchase_status.total_purchase_orders)\nFROM mart_purchase_status\nGROUP\
+      \ BY 1;\n"
+  - description: total purchase orders by po status (REST API)
+    format: rest
+    query: '{"measures": ["mart_purchase_status.total_purchase_orders"], "dimensions": ["mart_purchase_status.po_status"]}
+
+      '
+dimensions:
+- name: po_month
+  description: First day of the month of po date
+  tags:
+  - supply_chain
+  - date
+  granularities:
+  - name: day
+    interval: 1 day
+  - name: month
+    interval: 1 month
+  - name: year
+    interval: 1 year
+  ai_context:
+    synonyms:
+    - po month
+- name: po_status
+  description: 'State of the purchase order. One of: open, received, received, received, cancelled'
+  tags:
+  - supply_chain
+  - cat
+  behavior:
+    type: categorical
+  ai_context:
+    synonyms:
+    - po status
+- name: purchase_orders
+  description: Number of purchase orders
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - purchase orders
+- name: ordered_units
+  description: Units ordered
+  tags:
+  - supply_chain
+  - qty
+  ai_context:
+    synonyms:
+    - ordered units
+- name: po_value
+  description: Value ordered, in US dollars
+  tags:
+  - supply_chain
+  - money
+  format: currency
+  ai_context:
+    synonyms:
+    - po value
+- name: avg_days_to_receive
+  description: Average days to receive
+  tags:
+  - supply_chain
+  - rate
+  ai_context:
+    synonyms:
+    - avg days to receive
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_purchase_status.po_month}'
+  description: Number of po month and po status combination rows
+  tags:
+  - count
+  - supply_chain
+  ai_context:
+    instructions: Number of po month and po status combination rows. Computed from purchase status (po month and po status combination grain).
+    synonyms:
+    - how many purchase status
+    - count of purchase status
+- name: total_purchase_orders
+  type: sum
+  expression: '{mart_purchase_status.purchase_orders}'
+  description: Total purchase orders
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total purchase orders. Computed from purchase status (po month and po status combination grain).
+    synonyms:
+    - sum of purchase orders
+    - purchase orders
+- name: total_ordered_units
+  type: sum
+  expression: '{mart_purchase_status.ordered_units}'
+  description: Total ordered units
+  tags:
+  - volume
+  - supply_chain
+  ai_context:
+    instructions: Total ordered units. Computed from purchase status (po month and po status combination grain).
+    synonyms:
+    - sum of ordered units
+    - ordered units
+- name: total_po_value
+  type: sum
+  expression: '{mart_purchase_status.po_value}'
+  description: Total po value in US dollars
+  tags:
+  - money
+  - supply_chain
+  ai_context:
+    instructions: Total po value in US dollars. Computed from purchase status (po month and po status combination grain).
+    synonyms:
+    - sum of po value
+    - po value
+- name: average_po_value
+  type: avg
+  expression: '{mart_purchase_status.po_value}'
+  description: Average po value per po month and po status combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average po value per po month and po status combination in US dollars. Computed from purchase status (po month and po status
+      combination grain).
+    synonyms:
+    - mean po value
+    - typical po value
+- name: average_avg_days_to_receive
+  type: avg
+  expression: '{mart_purchase_status.avg_days_to_receive}'
+  description: Average avg days to receive
+  tags:
+  - ratio
+  - supply_chain
+  ai_context:
+    instructions: Average avg days to receive. Computed from purchase status (po month and po status combination grain).
+    synonyms:
+    - mean avg days to receive
+segments:
+- name: po_status_is_open
+  expression: '{mart_purchase_status.po_status} = ''open'''
+  description: Only rows where po status is open
+  ai_context:
+    synonyms:
+    - open purchase status

@@ -1,0 +1,183 @@
+kind: semantic
+name: mart_product_performance
+depends_on: retail_mart.product_performance
+owner: akshaychametmdcio
+description: Sales and margin of each product. One row per product combination.
+tags:
+- mart
+- sales
+terms:
+- glossary.sales
+ai_context:
+  instructions: 'Sales and margin of each product. This is pre-summarised figures in the sales domain; grain: product_id. Refer to members as
+    mart_product_performance.<member>. Use this for business questions.'
+  synonyms:
+  - product performance
+  - product combination
+  caveats:
+  - All data is synthetic.
+  - Money is in US dollars.
+  - 'Already aggregated: add the measures, do not average the averages.'
+  examples:
+  - description: how many product performance rows are there
+    format: sql
+    query: 'SELECT MEASURE(mart_product_performance.record_count)
+
+      FROM mart_product_performance;
+
+      '
+dimensions:
+- name: product_id
+  description: Product ordered
+  tags:
+  - sales
+  - fk
+  behavior:
+    type: identifier
+  ai_context:
+    synonyms:
+    - product id
+    - product key
+- name: lines
+  description: Number of order lines
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - lines
+- name: units
+  description: Units sold
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - units
+- name: revenue
+  description: Line revenue, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - revenue
+- name: margin
+  description: Line margin, in US dollars
+  tags:
+  - sales
+  - money
+  format: currency
+  terms:
+  - glossary.revenue
+  ai_context:
+    synonyms:
+    - margin
+- name: orders
+  description: Distinct orders
+  tags:
+  - sales
+  - qty
+  ai_context:
+    synonyms:
+    - orders
+measures:
+- name: record_count
+  type: count
+  expression: '{mart_product_performance.product_id}'
+  description: Number of product combination rows
+  tags:
+  - count
+  - sales
+  ai_context:
+    instructions: Number of product combination rows. Computed from product performance (product combination grain).
+    synonyms:
+    - how many product performance
+    - count of product performance
+- name: total_lines
+  type: sum
+  expression: '{mart_product_performance.lines}'
+  description: Total lines
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total lines. Computed from product performance (product combination grain).
+    synonyms:
+    - sum of lines
+    - lines
+- name: total_units
+  type: sum
+  expression: '{mart_product_performance.units}'
+  description: Total units
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total units. Computed from product performance (product combination grain).
+    synonyms:
+    - sum of units
+    - units
+- name: total_revenue
+  type: sum
+  expression: '{mart_product_performance.revenue}'
+  description: Total revenue in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total revenue in US dollars. Computed from product performance (product combination grain).
+    synonyms:
+    - sum of revenue
+    - revenue
+- name: average_revenue
+  type: avg
+  expression: '{mart_product_performance.revenue}'
+  description: Average revenue per product combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average revenue per product combination in US dollars. Computed from product performance (product combination grain).
+    synonyms:
+    - mean revenue
+    - typical revenue
+- name: total_margin
+  type: sum
+  expression: '{mart_product_performance.margin}'
+  description: Total margin in US dollars
+  tags:
+  - money
+  - sales
+  ai_context:
+    instructions: Total margin in US dollars. Computed from product performance (product combination grain).
+    synonyms:
+    - sum of margin
+    - margin
+- name: average_margin
+  type: avg
+  expression: '{mart_product_performance.margin}'
+  description: Average margin per product combination in US dollars
+  tags:
+  - money
+  - average
+  ai_context:
+    instructions: Average margin per product combination in US dollars. Computed from product performance (product combination grain).
+    synonyms:
+    - mean margin
+    - typical margin
+- name: total_orders
+  type: sum
+  expression: '{mart_product_performance.orders}'
+  description: Total orders
+  tags:
+  - volume
+  - sales
+  ai_context:
+    instructions: Total orders. Computed from product performance (product combination grain).
+    synonyms:
+    - sum of orders
+    - orders

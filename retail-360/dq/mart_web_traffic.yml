@@ -1,0 +1,27 @@
+kind: dq
+name: mart_web_traffic_dq
+depends_on: retail_mart.web_traffic
+expectations:
+- expectation: expect_table_row_count_to_be_between
+  min_value: 1
+  max_value: 5000000
+  meta:
+    name: mart_web_traffic_has_rows
+    dimension: completeness
+    description: retail_mart.web_traffic is not empty
+- expectation: expect_column_values_to_not_be_null
+  column: session_month
+  meta:
+    name: mart_web_traffic_session_month_not_null
+    dimension: completeness
+    description: session_month is always set
+- expectation: expect_column_values_to_not_be_null
+  column: traffic_source
+  meta:
+    name: mart_web_traffic_traffic_source_not_null
+    dimension: completeness
+    description: traffic_source is always set
+profiles:
+- traffic_source
+- sessions
+- page_views

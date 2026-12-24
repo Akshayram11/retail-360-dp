@@ -1,0 +1,17 @@
+good_for:
+- Sales, margin and basket questions by channel, region, store, product, category and brand
+- Stock, purchasing, shipping and returns performance
+- Customer value, loyalty, web traffic, campaign and support questions
+not_for:
+- 'Any real business decision: the data is synthetic'
+- Official finance reporting
+caveats:
+- title: Synthetic data
+  details: All rows are generated deterministically by before_all in config.yaml; dates run from 2025-01-01 to late 2026.
+  severity: medium
+- title: Amounts are not reconciled
+  details: Order, payment and line amounts are generated independently, so they do not add up to each other.
+  severity: medium
+- title: Currency
+  details: All money is in US dollars.
+  severity: low
